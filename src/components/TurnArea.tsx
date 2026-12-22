@@ -3,6 +3,7 @@
 import { useState, type KeyboardEvent, type PointerEvent } from "react";
 import { invalidate } from "@react-three/fiber";
 import { MathUtils } from "three";
+import type { Dictionary } from "@/dictionaries/types";
 import { stage } from "@/lib/stage";
 
 const RADIANS_PER_PIXEL = 0.008;
@@ -12,7 +13,7 @@ const MIN_DEGREES = -180;
 const MAX_DEGREES = 180;
 
 /** Transparent area over the watch: drag or use the arrow keys to turn it. */
-export function TurnArea() {
+export function TurnArea({ words }: { words: Dictionary["turn"] }) {
   const [degrees, setDegrees] = useState(0);
 
   function turnBy(yaw: number, pitch: number) {
@@ -44,17 +45,17 @@ export function TurnArea() {
     <div
       role="slider"
       tabIndex={0}
-      aria-label="Turn the watch"
+      aria-label={words.label}
       aria-valuemin={MIN_DEGREES}
       aria-valuemax={MAX_DEGREES}
       aria-valuenow={degrees}
-      aria-valuetext={`${degrees} degrees`}
+      aria-valuetext={`${degrees} ${words.unit}`}
       onPointerDown={(event) =>
         event.currentTarget.setPointerCapture(event.pointerId)
       }
       onPointerMove={handlePointerMove}
       onKeyDown={handleKeyDown}
-      className="absolute inset-y-0 right-0 w-1/2 cursor-grab touch-pan-y rounded-lg outline-offset-[-1rem] select-none focus-visible:outline-1 focus-visible:outline-foreground/50 active:cursor-grabbing"
+      className="absolute inset-y-0 end-0 w-1/2 cursor-grab touch-pan-y rounded-lg outline-offset-[-1rem] select-none focus-visible:outline-1 focus-visible:outline-foreground/50 active:cursor-grabbing"
     />
   );
 }

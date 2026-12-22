@@ -4,6 +4,7 @@ import { useRef, type ReactNode } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import type { Direction } from "@/config/locales";
 import {
   createStills,
   createStoryTimeline,
@@ -13,8 +14,10 @@ import { Scene } from "./Scene";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
+type ExperienceProps = { direction: Direction; children: ReactNode };
+
 /** Keeps the canvas fixed behind the story and ties it to the scroll. */
-export function Experience({ children }: { children: ReactNode }) {
+export function Experience({ direction, children }: ExperienceProps) {
   const canvasRef = useRef<HTMLDivElement>(null);
   const storyRef = useRef<HTMLDivElement>(null);
 
@@ -36,7 +39,7 @@ export function Experience({ children }: { children: ReactNode }) {
   return (
     <>
       <div ref={canvasRef} className="fixed inset-0" aria-hidden="true">
-        <Scene />
+        <Scene direction={direction} />
       </div>
       <div ref={storyRef} className="relative">
         {children}

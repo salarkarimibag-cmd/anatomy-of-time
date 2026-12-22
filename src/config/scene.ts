@@ -41,7 +41,7 @@ export type Shot = {
   cameraZ: number;
   /** Point on the watch's axis that the camera looks at. */
   targetZ: number;
-  /** Moves the picture sideways, as a share of the screen width. */
+  /** Moves the picture away from the text, as a share of the screen width. */
   shift: number;
   /** Turns the watch around its vertical axis, in radians. */
   turn: number;
@@ -106,9 +106,11 @@ export type ShotName = keyof typeof SHOTS;
 
 /** Leather colours for the last scene. The first is the model's own. */
 export const STRAP_COLORS = [
-  { name: "Burgundy", hex: "#5e3234" },
-  { name: "Black", hex: "#23201f" },
-  { name: "Navy", hex: "#22324f" },
-  { name: "Forest", hex: "#2b4031" },
-  { name: "Cognac", hex: "#8f5630" },
-];
+  { name: "burgundy", hex: "#5e3234" },
+  { name: "black", hex: "#23201f" },
+  { name: "navy", hex: "#22324f" },
+  { name: "forest", hex: "#2b4031" },
+  { name: "cognac", hex: "#8f5630" },
+] as const;
+
+export type StrapColorName = (typeof STRAP_COLORS)[number]["name"];

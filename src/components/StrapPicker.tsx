@@ -1,15 +1,16 @@
 "use client";
 
 import { STRAP_COLORS } from "@/config/scene";
+import type { Dictionary } from "@/dictionaries/types";
 import { setStrapColor } from "@/lib/strapLeather";
 
-export function StrapPicker() {
+export function StrapPicker({ words }: { words: Dictionary["strap"] }) {
   return (
     <fieldset className="mt-4">
-      <legend className="sr-only">Strap colour</legend>
+      <legend className="sr-only">{words.label}</legend>
       <div className="flex gap-4">
         {STRAP_COLORS.map(({ name, hex }, index) => (
-          <label key={hex} className="cursor-pointer" title={name}>
+          <label key={hex} className="cursor-pointer" title={words.colors[name]}>
             <input
               type="radio"
               name="strap"
@@ -21,7 +22,7 @@ export function StrapPicker() {
               className="block size-10 rounded-full border border-foreground/30 ring-offset-4 ring-offset-background peer-checked:ring-1 peer-checked:ring-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-foreground"
               style={{ backgroundColor: hex }}
             />
-            <span className="sr-only">{name}</span>
+            <span className="sr-only">{words.colors[name]}</span>
           </label>
         ))}
       </div>

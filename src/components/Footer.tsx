@@ -1,32 +1,31 @@
 import { MODEL_CREDITS, PORTFOLIO_URL } from "@/config/credits";
+import type { Dictionary } from "@/dictionaries/types";
 
 const linkStyle = "underline underline-offset-4 hover:text-foreground";
 
-export function Footer() {
+/** `bdi` keeps Latin names from disturbing the order of a Persian sentence. */
+export function Footer({ words }: { words: Dictionary["footer"] }) {
   return (
     <footer className="relative flex flex-col gap-4 border-t border-foreground/10 bg-background px-10 py-12 text-sm text-foreground/70 lg:px-20">
-      <p>
-        An unofficial concept project. It is not affiliated with or endorsed by
-        Fossil or Miyota.
-      </p>
+      <p>{words.disclaimer}</p>
       <ul className="flex flex-col gap-1">
         {MODEL_CREDITS.map((model) => (
           <li key={model.url}>
-            3D model:{" "}
+            {words.model}{" "}
             <a href={model.url} className={linkStyle}>
-              {model.title}
+              <bdi>{model.title}</bdi>
             </a>{" "}
-            by {model.author},{" "}
+            {words.author} <bdi>{model.author}</bdi>. {words.license}{" "}
             <a href={model.licenseUrl} className={linkStyle}>
-              {model.license}
+              <bdi>{model.license}</bdi>
             </a>
-            {model.isModified && ", modified"}.
+            . {model.isModified && words.modified}
           </li>
         ))}
       </ul>
       <p>
         <a href={PORTFOLIO_URL} className={linkStyle}>
-          See my portfolio
+          {words.portfolio}
         </a>
       </p>
     </footer>
