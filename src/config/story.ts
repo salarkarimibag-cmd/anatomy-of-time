@@ -29,12 +29,6 @@ export const STORY: StorySection[] = [
     text: "Every part waits for another.",
   },
   {
-    shot: "heart",
-    screens: 2.5,
-    title: "The heartbeat",
-    text: "A spring breathes. A wheel answers. Time moves.",
-  },
-  {
     shot: "back",
     screens: 4,
     title: "Whole again",

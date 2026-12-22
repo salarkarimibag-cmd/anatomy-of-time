@@ -3,7 +3,13 @@
 import { useRef } from "react";
 import { useGLTF } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
-import type { BufferGeometry, Group, Mesh, MeshStandardMaterial } from "three";
+import {
+  Texture,
+  type BufferGeometry,
+  type Group,
+  type Mesh,
+  type MeshStandardMaterial,
+} from "three";
 import {
   LAYER_NAMES,
   WATCH_LAYERS,
@@ -17,6 +23,9 @@ import { PART_MATERIALS } from "./partMaterials";
 import { WatchHands } from "./WatchHands";
 
 const USE_DRACO = false;
+
+/** Keeps textures sharp on surfaces seen at an angle. three.js defaults to 1. */
+Texture.DEFAULT_ANISOTROPY = 8;
 
 type LayerPart = (typeof WATCH_LAYERS)[LayerName]["parts"][number];
 type HandName = "hourHand" | "minuteHand" | "secondHand";
@@ -35,7 +44,6 @@ export function Watch() {
     const { view, drag, rotor } = stage;
 
     if (watchRef.current) {
-      watchRef.current.visible = view.heart === 0;
       watchRef.current.rotation.set(
         drag.pitch * view.dragAmount,
         view.turn + drag.yaw * view.dragAmount,

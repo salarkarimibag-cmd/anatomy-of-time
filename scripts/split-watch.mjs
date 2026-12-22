@@ -11,6 +11,7 @@
 import { NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { prune } from "@gltf-transform/functions";
+import { redrawEngraving, toRingUv } from "./engraving.mjs";
 
 const SOURCE = "assets/models/watch.glb";
 const OUTPUT = "public/models/watch.glb";
@@ -32,7 +33,8 @@ const PIECES_BY_PART = {
   crown: [53, 156, 206],
   backGears: [47, 88, 117, 178, 197, 211, 241, 257],
   rotor: [100, 173, 200],
-  caseback: [94, 271],
+  caseback: [271],
+  casebackRing: [94],
 };
 
 /** Everything inside this cylinder that is not listed above is movement. */
@@ -59,7 +61,10 @@ const PARTS_WITH_BAKED_SHADOWS = new Set([
   "crown",
   "bezel",
   "caseback",
+  "casebackRing",
 ]);
+/** The ring's flat colour in the original texture (238 of 255), in linear light. */
+const RING_COLOR = [0.855, 0.855, 0.855, 1];
 /** Centre of the rotor's bearing, in dial space. The rotor turns around it. */
 const ROTOR_PIVOT = [0.00011, 0.00034, 0];
 /** Vertices beyond this share of a hand's length count as its tip. */
@@ -270,7 +275,31 @@ const strapSource = {
   material: bodySource.material.clone().setName("strap"),
 };
 
+const shadingTexture = bodySource.material.getOcclusionTexture();
+const engraving = document
+  .createTexture("engraving")
+  .setMimeType("image/jpeg")
+  .setImage(await redrawEngraving(shadingTexture.getImage()));
+const ringUvs = new Float32Array(bodySource.uvs.length);
+for (let i = 0; i < ringUvs.length; i += 2) {
+  ringUvs.set(toRingUv(bodySource.uvs[i], bodySource.uvs[i + 1]), i);
+}
+// The ring is one plain colour, so it needs neither a colour nor a normal map.
+const ringSource = {
+  ...bodySource,
+  uvs: ringUvs,
+  material: bodySource.material
+    .clone()
+    .setName("casebackRing")
+    .setBaseColorTexture(null)
+    .setBaseColorFactor(RING_COLOR)
+    .setNormalTexture(null)
+    .setOcclusionTexture(engraving)
+    .setMetallicRoughnessTexture(engraving),
+};
+
 function chooseSource(part) {
+  if (part === "casebackRing") return ringSource;
   if (part === "strap") return strapSource;
   return PARTS_WITH_BAKED_SHADOWS.has(part) ? bodySource : unshadedSource;
 }

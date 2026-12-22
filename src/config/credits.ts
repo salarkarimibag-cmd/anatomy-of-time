@@ -14,11 +14,4 @@ export const MODEL_CREDITS = [
     isModified: true,
     ...CC_BY,
   },
-  {
-    title: "Swiss lever escapement mechanism",
-    author: "C. Yamahata",
-    url: "https://sketchfab.com/3d-models/swiss-lever-escapement-mechanism-96cf82a6bdcd4ddda7635fbd33d0e016",
-    isModified: false,
-    ...CC_BY,
-  },
 ];

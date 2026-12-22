@@ -1,12 +1,7 @@
 export const WATCH_MODEL_URL = "/models/watch.glb";
-export const ESCAPEMENT_MODEL_URL = "/models/escapement.glb";
 
 /** The model is in metres, so a real watch is only about 0.08 units tall. */
 export const WATCH_SCALE = 40;
-
-/** The escapement is modelled in millimetres and off centre. */
-export const ESCAPEMENT_SCALE = 0.16;
-export const ESCAPEMENT_CENTER = { x: 1.6, y: -1.1 };
 
 /** Small steps per second of the second hand, like a mechanical watch. */
 export const SECOND_HAND_STEPS = 6;
@@ -32,7 +27,7 @@ export const WATCH_LAYERS = {
   backGears: { parts: ["backGears"], explodedZ: -0.028 },
   backBridge: { parts: ["backBridge"], explodedZ: -0.04 },
   rotor: { parts: ["rotor"], explodedZ: -0.052 },
-  caseback: { parts: ["caseback"], explodedZ: -0.066 },
+  caseback: { parts: ["caseback", "casebackRing"], explodedZ: -0.066 },
   backCrystal: { parts: ["backCrystal"], explodedZ: -0.08 },
 } as const;
 
@@ -54,8 +49,6 @@ export type Shot = {
   lightAngle: number;
   brightness: number;
   strapOpacity: number;
-  /** 1 shows the escapement instead of the watch. */
-  heart: 0 | 1;
   /** How much the visitor's own dragging turns the watch, from 0 to 1. */
   dragAmount: number;
 };
@@ -70,7 +63,6 @@ const HERO: Shot = {
   lightAngle: 0,
   brightness: 1,
   strapOpacity: 1,
-  heart: 0,
   dragAmount: 0,
 };
 
@@ -96,16 +88,6 @@ export const SHOTS = {
     lightAngle: 0.5,
   },
   exploded: EXPLODED,
-  heart: {
-    ...HERO,
-    cameraX: -1.6,
-    cameraY: -1.4,
-    cameraZ: 4.2,
-    shift: 0.2,
-    brightness: 1.4,
-    strapOpacity: 0,
-    heart: 1,
-  },
   /** The open watch again, now seen from behind. */
   backOpen: { ...EXPLODED, turn: Math.PI },
   back: {

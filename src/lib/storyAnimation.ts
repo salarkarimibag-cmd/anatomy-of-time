@@ -60,9 +60,8 @@ const SCENES: Record<
     moveTo(timeline, "exploded", start);
     openWatch(timeline, start);
   },
-  heart: (timeline, start) => cutTo(timeline, "heart", start),
   back: (timeline, start) => {
-    cutTo(timeline, "backOpen", start);
+    moveTo(timeline, "backOpen", start);
     closeWatch(timeline, start);
     moveTo(timeline, "back", start + LAYER_MOVE + LAYER_STAGGER);
     timeline.to(
@@ -105,17 +104,6 @@ function moveTo(timeline: Timeline, shot: ShotName, end: number) {
     { ...SHOTS[shot], duration: CAMERA_MOVE },
     end - CAMERA_MOVE,
   );
-}
-
-/** Dims the lights, changes the scene in the dark and lights it again. */
-function cutTo(timeline: Timeline, shot: ShotName, end: number) {
-  const dark = end - CAMERA_MOVE / 2;
-  const fade = { duration: CAMERA_MOVE / 2, ease: "none" };
-  const { brightness, ...view } = SHOTS[shot];
-
-  timeline.to(stage.view, { brightness: 0, ...fade }, end - CAMERA_MOVE);
-  timeline.set(stage.view, view, dark);
-  timeline.to(stage.view, { brightness, ...fade }, dark);
 }
 
 /** The outer layers leave first, so nothing passes through anything else. */
