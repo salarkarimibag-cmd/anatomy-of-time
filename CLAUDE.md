@@ -1,0 +1,36 @@
+# CLAUDE.md
+
+A 3D showcase website: a portfolio piece the owner will link from their portfolio and elsewhere.
+Status: concept chosen ("Anatomy of Time": a mechanical watch that opens layer by layer on scroll; dark, luxurious; bilingual EN/FA). Storyboard approved: `docs/storyboard.md`. Models are in `assets/models`, sources in `docs/credits.md`. Plan step 3 done: `npm run dev` renders the watch with studio lighting. Camera and scale live in `src/config/scene.ts`. The site uses `public/models/watch.glb`, generated from the original by `npm run model:split` (17 named parts; origin at the dial centre, +z out of the dial, so moving a part along z explodes the watch). The hands show local time. Plan step 4 done: all six scenes are tied to scroll (`src/lib/storyAnimation.ts` writes to `src/lib/stage.ts`, the canvas reads it; camera shots in `src/config/scene.ts`, text in `src/config/story.ts`). Next: plan step 5 (`/en` and `/fa` routes with mirrored layout, typography, loading state).
+
+Checks: `npm run typecheck` and `npm run lint`. The project is a Git repository: commit after the owner confirms a step.
+
+## Working rules
+
+The owner is learning web development.
+
+1. Reply in Persian. Explain every change in detail: the problem, why it matters, what the fix does line by line, and the name of the concept involved.
+2. Write clean, standard code: no dead code, no leftover `console.log`, no unexplained magic numbers.
+3. One step at a time. Explain and confirm each step before starting the next.
+
+## Plan
+
+1. Pick the concept (start from `docs/ideas.md`; look at the reference sites together).
+2. Write the storyboard: what each scroll section shows and what the 3D object does there.
+3. Scaffold the project and render one object with good lighting.
+4. Tie the camera/object to scroll.
+5. Add content, typography, a loading state and polish.
+6. Desktop performance pass, then deploy.
+7. Mobile: decide what to simplify, only after desktop is approved.
+
+Desktop comes first, but keep text in the DOM rather than inside the canvas, and keep camera positions in one config file, so that step 7 does not become a rewrite.
+
+## Stack
+
+Next.js, React Three Fiber + drei, Tailwind, GSAP ScrollTrigger, Lenis. The owner already uses Next.js, React and Tailwind in `../portfolio` and `../novashop`. Check current docs for versions and compatibility before installing.
+
+## Constraints
+
+- Use only 3D models, fonts and images whose licence allows public use; record the source of each.
+- Do not present a fictional brand as a real client. Label it a concept project.
+- Respect `prefers-reduced-motion`.

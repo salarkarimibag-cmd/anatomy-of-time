@@ -1,0 +1,296 @@
+/**
+ * Splits the original watch model into named parts.
+ *
+ * The original is one mesh made of 274 loose pieces. This script finds the
+ * pieces, sorts them into parts and writes a GLB with one node per part.
+ * In the output the dial centre is the origin and +z points out of the dial,
+ * so moving a part along z takes the watch apart. Hands point to 12 o'clock.
+ *
+ * Run: npm run model:split
+ */
+import { NodeIO } from "@gltf-transform/core";
+import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
+import { prune } from "@gltf-transform/functions";
+
+const SOURCE = "assets/models/watch.glb";
+const OUTPUT = "public/models/watch.glb";
+
+/** Measured on the original, in metres and radians. */
+const DIAL_CENTER = [-0.00004, 0.0424, 0.0336];
+const DIAL_TILT = 0.1757;
+
+/** Parts identified by eye. Numbers are piece indices in the original mesh. */
+const PIECES_BY_PART = {
+  bezel: [240, 122],
+  secondHand: [133],
+  minuteHand: [134],
+  hourHand: [161],
+  dial: [150],
+  frontGears: [45, 67, 77, 79, 98, 99, 207, 213, 236, 259, 269],
+  mainplate: [158],
+  case: [218],
+  crown: [53, 156, 206],
+  backGears: [47, 88, 117, 178, 197, 211, 241, 257],
+  rotor: [100, 173, 200],
+  caseback: [94, 271],
+};
+
+/** Everything inside this cylinder that is not listed above is movement. */
+const MOVEMENT_RADIUS = 0.016;
+const MOVEMENT_BACK = -0.008;
+/** Depths that separate the layers of the movement, front to back. */
+const FRONT_BRIDGE_BACK = 0.00115;
+const MAINPLATE_DEPTH = -0.001;
+const BACK_BRIDGE_FRONT = -0.00635;
+
+/** Radius of each hand's round hub, used to find its pivot. */
+const HUB_RADIUS = {
+  secondHand: 0.000701,
+  minuteHand: 0.000829,
+  hourHand: 0.001123,
+};
+/**
+ * Parts that keep the shadows baked into the texture. The others were baked
+ * with the watch closed and the hands at 10:09, so on them the shadows are wrong.
+ */
+const PARTS_WITH_BAKED_SHADOWS = new Set([
+  "strap",
+  "case",
+  "crown",
+  "bezel",
+  "caseback",
+]);
+/** Centre of the rotor's bearing, in dial space. The rotor turns around it. */
+const ROTOR_PIVOT = [0.00011, 0.00034, 0];
+/** Vertices beyond this share of a hand's length count as its tip. */
+const TIP_THRESHOLD = 0.97;
+
+const partByPiece = new Map(
+  Object.entries(PIECES_BY_PART).flatMap(([part, pieces]) =>
+    pieces.map((piece) => [piece, part]),
+  ),
+);
+
+function rotate([x, y], angle) {
+  const cos = Math.cos(angle);
+  const sin = Math.sin(angle);
+  return [x * cos - y * sin, x * sin + y * cos];
+}
+
+/** Rotates every vector of a flat xyz array around x, after moving `center` to the origin. */
+function toDialSpace(array, center) {
+  const result = new Float32Array(array.length);
+  for (let i = 0; i < array.length; i += 3) {
+    const [y, z] = rotate(
+      [array[i + 1] - center[1], array[i + 2] - center[2]],
+      DIAL_TILT,
+    );
+    result.set([array[i] - center[0], y, z], i);
+  }
+  return result;
+}
+
+/** Groups triangles that share vertex positions (union-find). */
+function findPieces(positions, indices) {
+  const vertexCount = positions.length / 3;
+  const parent = new Uint32Array(vertexCount);
+  const firstVertexAt = new Map();
+  for (let i = 0; i < vertexCount; i++) {
+    const key = positions.subarray(i * 3, i * 3 + 3).join();
+    if (!firstVertexAt.has(key)) firstVertexAt.set(key, i);
+    parent[i] = firstVertexAt.get(key);
+  }
+
+  const findRoot = (vertex) => {
+    while (parent[vertex] !== vertex) {
+      parent[vertex] = parent[parent[vertex]];
+      vertex = parent[vertex];
+    }
+    return vertex;
+  };
+
+  for (let i = 0; i < indices.length; i += 3) {
+    const root = findRoot(indices[i]);
+    parent[findRoot(indices[i + 1])] = root;
+    parent[findRoot(indices[i + 2])] = root;
+  }
+
+  const pieces = new Map();
+  for (let i = 0; i < indices.length; i += 3) {
+    const root = findRoot(indices[i]);
+    if (!pieces.has(root)) pieces.set(root, []);
+    pieces.get(root).push(indices[i], indices[i + 1], indices[i + 2]);
+  }
+  return [...pieces.values()];
+}
+
+function getBounds(positions, indices) {
+  const min = [Infinity, Infinity, Infinity];
+  const max = [-Infinity, -Infinity, -Infinity];
+  for (const index of indices) {
+    for (let axis = 0; axis < 3; axis++) {
+      const value = positions[index * 3 + axis];
+      min[axis] = Math.min(min[axis], value);
+      max[axis] = Math.max(max[axis], value);
+    }
+  }
+  return { min, max };
+}
+
+function choosePart(pieceIndex, { min, max }) {
+  const listedPart = partByPiece.get(pieceIndex);
+  if (listedPart) return listedPart;
+
+  const radius = Math.hypot((min[0] + max[0]) / 2, (min[1] + max[1]) / 2);
+  if (radius > MOVEMENT_RADIUS || min[2] < MOVEMENT_BACK) return "strap";
+  if (min[2] > FRONT_BRIDGE_BACK) return "frontBridge";
+  if (min[2] > MAINPLATE_DEPTH) return "frontGears";
+  return max[2] > BACK_BRIDGE_FRONT ? "backGears" : "backBridge";
+}
+
+/** Moves the rotor's bearing to the origin and returns where it was. */
+function centreRotor(positions) {
+  for (let i = 0; i < positions.length; i++) {
+    positions[i] -= ROTOR_PIVOT[i % 3];
+  }
+  return ROTOR_PIVOT;
+}
+
+/** Moves a hand's pivot to the origin, turns it to 12 o'clock and returns the pivot. */
+function alignHand(positions, normals, hubRadius) {
+  const points = [];
+  for (let i = 0; i < positions.length; i += 3) {
+    points.push([positions[i], positions[i + 1]]);
+  }
+  const length = Math.max(...points.map(([x, y]) => Math.hypot(x, y)));
+  const tip = points.filter(
+    ([x, y]) => Math.hypot(x, y) > length * TIP_THRESHOLD,
+  );
+  const tipAngles = tip.map(([x, y]) => Math.atan2(y, x));
+  const direction = (Math.min(...tipAngles) + Math.max(...tipAngles)) / 2;
+  const toTwelve = Math.PI / 2 - direction;
+
+  // The hub is the only part of the hand this close to the dial centre.
+  const hub = points
+    .filter(([x, y]) => Math.hypot(x, y) < hubRadius * 2)
+    .map((point) => rotate(point, toTwelve));
+  const hubX = hub.map(([x]) => x);
+  const pivotX = (Math.min(...hubX) + Math.max(...hubX)) / 2;
+  const pivotY = Math.min(...hub.map(([, y]) => y)) + hubRadius;
+
+  for (let i = 0; i < positions.length; i += 3) {
+    const [x, y] = rotate([positions[i], positions[i + 1]], toTwelve);
+    positions[i] = x - pivotX;
+    positions[i + 1] = y - pivotY;
+    [normals[i], normals[i + 1]] = rotate(
+      [normals[i], normals[i + 1]],
+      toTwelve,
+    );
+  }
+  return [...rotate([pivotX, pivotY], -toTwelve), 0];
+}
+
+const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
+const document = await io.read(SOURCE);
+const root = document.getRoot();
+const [buffer] = root.listBuffers();
+const [scene] = root.listScenes();
+const sourceNodes = root.listNodes();
+const [body, backCrystal] = sourceNodes[0].getMesh().listPrimitives();
+const [crystal] = sourceNodes[1].getMesh().listPrimitives();
+
+function addPart(name, source, indices) {
+  const newIndexByOld = new Map();
+  const newIndices = indices.map((index) => {
+    if (!newIndexByOld.has(index)) newIndexByOld.set(index, newIndexByOld.size);
+    return newIndexByOld.get(index);
+  });
+  const pick = (array, size) =>
+    Float32Array.from(
+      [...newIndexByOld.keys()].flatMap((index) => [
+        ...array.subarray(index * size, (index + 1) * size),
+      ]),
+    );
+
+  const positions = pick(source.positions, 3);
+  const normals = pick(source.normals, 3);
+  const node = document.createNode(name);
+  if (HUB_RADIUS[name]) {
+    node.setTranslation(alignHand(positions, normals, HUB_RADIUS[name]));
+  }
+  if (name === "rotor") node.setTranslation(centreRotor(positions));
+
+  const accessor = (type, array) =>
+    document.createAccessor().setType(type).setArray(array).setBuffer(buffer);
+  const primitive = document
+    .createPrimitive()
+    .setIndices(accessor("SCALAR", Uint32Array.from(newIndices)))
+    .setAttribute("POSITION", accessor("VEC3", positions))
+    .setAttribute("NORMAL", accessor("VEC3", normals))
+    .setAttribute("TEXCOORD_0", accessor("VEC2", pick(source.uvs, 2)))
+    .setMaterial(source.material);
+
+  scene.addChild(node.setMesh(document.createMesh(name).addPrimitive(primitive)));
+}
+
+function readPrimitive(primitive) {
+  return {
+    positions: toDialSpace(
+      primitive.getAttribute("POSITION").getArray(),
+      DIAL_CENTER,
+    ),
+    normals: toDialSpace(primitive.getAttribute("NORMAL").getArray(), [0, 0, 0]),
+    uvs: primitive.getAttribute("TEXCOORD_0").getArray(),
+    indices: primitive.getIndices().getArray(),
+    material: primitive.getMaterial(),
+  };
+}
+
+const bodySource = readPrimitive(body);
+const pieces = findPieces(
+  body.getAttribute("POSITION").getArray(),
+  bodySource.indices,
+);
+const indicesByPart = new Map();
+pieces.forEach((indices, pieceIndex) => {
+  const part = choosePart(pieceIndex, getBounds(bodySource.positions, indices));
+  indicesByPart.set(part, [...(indicesByPart.get(part) ?? []), ...indices]);
+});
+
+const unshadedSource = {
+  ...bodySource,
+  material: bodySource.material
+    .clone()
+    .setName("movement")
+    .setOcclusionTexture(null),
+};
+// The strap fades out on its own, so it cannot share a material with the case.
+const strapSource = {
+  ...bodySource,
+  material: bodySource.material.clone().setName("strap"),
+};
+
+function chooseSource(part) {
+  if (part === "strap") return strapSource;
+  return PARTS_WITH_BAKED_SHADOWS.has(part) ? bodySource : unshadedSource;
+}
+
+for (const [part, indices] of indicesByPart) {
+  addPart(part, chooseSource(part), indices);
+}
+for (const [name, primitive] of Object.entries({ crystal, backCrystal })) {
+  const source = readPrimitive(primitive);
+  addPart(name, source, [...source.indices]);
+}
+
+sourceNodes.forEach((node) => node.dispose());
+await document.transform(prune());
+await io.write(OUTPUT, document);
+
+console.table(
+  root.listNodes().map((node) => ({
+    part: node.getName(),
+    triangles:
+      node.getMesh().listPrimitives()[0].getIndices().getCount() / 3,
+  })),
+);
