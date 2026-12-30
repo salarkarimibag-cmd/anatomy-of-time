@@ -1,9 +1,10 @@
 import { Color, ShaderMaterial, Vector2 } from "three";
-import { BACKGROUND_COLOR } from "@/config/scene";
+import { STRAP_COLORS, type StrapColor } from "@/config/scene";
+import { fadeColor, type Fade } from "./fadeColor";
 
-/** Warm light on a dark studio wall, and the brass of the marks drawn on it. */
-const GLOW_COLOR = "#33271c";
-const MARK_COLOR = "#a58a66";
+const wallColor = { value: new Color(STRAP_COLORS[0].wall) };
+const glowColor = { value: new Color(STRAP_COLORS[0].glow) };
+const markColor = { value: new Color(STRAP_COLORS[0].mark) };
 
 const VERTEX = /* glsl */ `
   varying vec2 vScreen;
@@ -85,8 +86,20 @@ export const backdropMaterial = new ShaderMaterial({
     unit: { value: 1 },
     angle: { value: 0 },
     brightness: { value: 0 },
-    wallColor: { value: new Color(BACKGROUND_COLOR) },
-    glowColor: { value: new Color(GLOW_COLOR) },
-    markColor: { value: new Color(MARK_COLOR) },
+    wallColor,
+    glowColor,
+    markColor,
   },
 });
+
+/** Gives the wall, and the page around the canvas, the colour of a strap. */
+export function fadeWallColor({ wall, glow, mark }: StrapColor, fade: Fade) {
+  fadeColor(wallColor.value, wall, fade, () => {
+    document.documentElement.style.setProperty(
+      "--color-background",
+      wallColor.value.getStyle(),
+    );
+  });
+  fadeColor(glowColor.value, glow, fade);
+  fadeColor(markColor.value, mark, fade);
+}

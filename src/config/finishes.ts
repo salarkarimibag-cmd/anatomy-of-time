@@ -37,7 +37,7 @@ export const PART_FINISHES: Partial<Record<string, Finish>> = {
   case: { pattern: "turned", color: "metals", roughness: 0.3 },
   crown: { pattern: "domed", axis: "x", color: "metals", roughness: 0.2 },
   bezel: { color: "engraved", roughness: 0.14 },
-  casebackRing: { color: "etched", roughness: 1 },
+  casebackRing: { pattern: "turned", color: "etched", roughness: 1 },
   caseback: PLATE,
   mainplate: PLATE,
   frontBridge: BRIDGE,

@@ -18,8 +18,6 @@ export const FULL_SIZE_ASPECT = { landscape: 2, portrait: 0.6 };
  */
 export const RESOLUTION_RANGE: [number, number] = [1, 3];
 
-export const BACKGROUND_COLOR = "#080706";
-
 /**
  * Layers of the watch from front to back. `parts` are node names written by
  * scripts/split-watch.mjs. `explodedZ` is how far the layer moves, in metres,
@@ -166,7 +164,7 @@ const LANDSCAPE = {
     cameraY: -0.5,
     cameraZ: 2.7,
     shift: 0.2,
-    lightAngle: 0.5,
+    lightAngle: 0.15,
   },
   exploded: EXPLODED,
   /** The open watch again, now seen from behind. */
@@ -177,7 +175,7 @@ const LANDSCAPE = {
     cameraY: 0.4,
     cameraZ: 3.8,
     turn: Math.PI,
-    lightAngle: -0.7,
+    lightAngle: -0.5,
     strapOpacity: 0,
   },
   final: { ...HERO, turn: Math.PI * 2, dragAmount: 1 },
@@ -209,13 +207,52 @@ const PORTRAIT: Record<ShotName, Shot> = {
 export const SHOTS = { landscape: LANDSCAPE, portrait: PORTRAIT };
 export type Orientation = keyof typeof SHOTS;
 
-/** Leather and thread colours for the last scene. The first leather is the model's own. */
+/**
+ * Straps for the last scene; the first leather is the model's own. The wall
+ * behind the watch takes the strap's colour: `wall` is its dark edge, `glow`
+ * the light behind the watch and `mark` the minute track drawn on it.
+ */
 export const STRAP_COLORS = [
-  { name: "burgundy", hex: "#5e3234", thread: "#a5866c" },
-  { name: "black", hex: "#23201f", thread: "#8a8178" },
-  { name: "navy", hex: "#22324f", thread: "#b3a994" },
-  { name: "forest", hex: "#2b4031", thread: "#b59c6c" },
-  { name: "cognac", hex: "#8f5630", thread: "#e0cba6" },
+  {
+    name: "burgundy",
+    hex: "#5e3234",
+    thread: "#a5866c",
+    wall: "#14090a",
+    glow: "#4a1f24",
+    mark: "#b98a7d",
+  },
+  {
+    name: "black",
+    hex: "#23201f",
+    thread: "#8a8178",
+    wall: "#080808",
+    glow: "#2e2c2b",
+    mark: "#9a948c",
+  },
+  {
+    name: "navy",
+    hex: "#22324f",
+    thread: "#b3a994",
+    wall: "#080e1a",
+    glow: "#1d3560",
+    mark: "#8d9cbb",
+  },
+  {
+    name: "forest",
+    hex: "#2b4031",
+    thread: "#b59c6c",
+    wall: "#08110b",
+    glow: "#1f4430",
+    mark: "#8fa585",
+  },
+  {
+    name: "cognac",
+    hex: "#8f5630",
+    thread: "#e0cba6",
+    wall: "#150c06",
+    glow: "#5c3418",
+    mark: "#c79a6b",
+  },
 ] as const;
 
 export type StrapColor = (typeof STRAP_COLORS)[number];

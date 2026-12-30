@@ -1,7 +1,8 @@
 @import "tailwindcss";
 
 @theme {
-  --color-background: #080706;
+  /* The first strap's `wall` in config/scene.ts. Another strap replaces it. */
+  --color-background: #14090a;
   --color-foreground: #f3ece2;
 }
 

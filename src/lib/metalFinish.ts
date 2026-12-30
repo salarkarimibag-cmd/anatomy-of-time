@@ -32,7 +32,7 @@ const VERTEX_MAIN = {
 const FRAGMENT_PARS = /* glsl */ `
   ${VERTEX_VARYINGS}
 
-  const vec3 STEEL = vec3(0.66, 0.64, 0.61);
+  const vec3 STEEL = vec3(0.67, 0.655, 0.635);
   const vec3 GOLD = vec3(0.92, 0.62, 0.25);
   const vec3 RUBY = vec3(0.2, 0.002, 0.02);
 
@@ -51,6 +51,27 @@ const FRAGMENT_PARS = /* glsl */ `
 
   vec3 toView(vec2 direction) {
     return normalize(vPartX * direction.x + vPartY * direction.y);
+  }
+
+  float random(vec2 cell) {
+    return fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453);
+  }
+
+  // Smooth noise from -0.5 to 0.5. Fades out where it would flicker.
+  float noise(vec2 point) {
+    vec2 cell = floor(point);
+    vec2 f = smoothstep(0.0, 1.0, fract(point));
+    float value = mix(
+      mix(random(cell), random(cell + vec2(1.0, 0.0)), f.x),
+      mix(random(cell + vec2(0.0, 1.0)), random(cell + 1.0), f.x),
+      f.y
+    ) - 0.5;
+    return value * (1.0 - smoothstep(0.35, 0.9, fwidth(point.x)));
+  }
+
+  // Fine lines left by the brush. x runs across them, y along them, in mm.
+  float brushLines(vec2 place) {
+    return 0.6 * noise(place * vec2(13.0, 0.35)) + noise(place * vec2(31.0, 0.8));
   }
 `;
 
@@ -85,9 +106,42 @@ const RUBY_SURFACE = /* glsl */ `
   roughnessFactor = mix(roughnessFactor, 0.06, isRuby);
 `;
 
+/**
+ * Reflections are looked up as if the lamps were infinitely far away, so a flat
+ * plate would mirror a single spot and look like grey card. Bending the normal
+ * outwards has the effect of lamps close by: the light changes over the plate.
+ */
+const NEAR_LAMPS = /* glsl */ `
+  const float LAMP_DISTANCE = 55.0;
+  normal = normalize(
+    normal
+      + (vPartX * vPart.x + vPartY * vPart.y) / LAMP_DISTANCE * getFlatness()
+  );
+`;
+
+/**
+ * How each pattern's brush moved: x across its lines, y along them, in mm. The
+ * angle has no sign, because the jump from -180 to 180 would show as a seam.
+ */
+const BRUSH_PLACES = {
+  straight: "vec2(dot(vPart.xy, vec2(-0.34, 0.94)), dot(vPart.xy, vec2(0.94, 0.34)))",
+  round: "vec2(length(vPart.xy), abs(atan(vPart.y, vPart.x)) * 6.0)",
+};
+
+/** The lines catch the light, so they show as lighter and darker metal. */
+const brushedMetal = (place: string) => /* glsl */ `
+  float brushed = brushLines(${place}) * getFlatness();
+  diffuseColor.rgb *= 1.0 + brushed * 0.32;
+`;
+
 /** Tilts the surface or sets the direction of its fine scratches. */
 const PATTERNS = {
   stripes: {
+    brush: /* glsl */ `
+      ${brushedMetal(BRUSH_PLACES.straight)}
+      float ridge = ramp(dot(vPart.xy, vec2(0.94, 0.34)) / 2.4);
+      diffuseColor.rgb *= 1.0 + ridge * 0.4 * getFlatness();
+    `,
     normal: /* glsl */ `
       vec2 across = vec2(0.94, 0.34);
       float stripe = ramp(dot(vPart.xy, across) / 2.4);
@@ -96,12 +150,14 @@ const PATTERNS = {
     scratches: /* glsl */ `vec3 scratch = toView(vec2(-0.34, 0.94));`,
   },
   turned: {
+    brush: brushedMetal(BRUSH_PLACES.round),
     normal: "",
     scratches: /* glsl */ `
       vec3 scratch = toView(vec2(-vPart.y, vPart.x) + 0.0001);
     `,
   },
   domed: {
+    brush: "",
     normal: /* glsl */ `
       normal = normalize(
         normal + (vPartX * vPart.x + vPartY * vPart.y) * 0.16 * getFlatness()
@@ -112,6 +168,7 @@ const PATTERNS = {
     `,
   },
   pearls: {
+    brush: "",
     normal: "",
     scratches: /* glsl */ `
       float row = floor(vPart.y / 1.3);
@@ -123,6 +180,7 @@ const PATTERNS = {
     `,
   },
   grooves: {
+    brush: "",
     normal: /* glsl */ `
       float groove = ramp(length(vPart.xy) / 0.3);
       normal = normalize(normal + toView(vPart.xy) * groove * 0.22 * getFlatness());
@@ -131,7 +189,7 @@ const PATTERNS = {
   },
 } satisfies Record<
   NonNullable<Finish["pattern"]>,
-  { normal: string; scratches: string }
+  { brush: string; normal: string; scratches: string }
 >;
 
 /** Strength of the brushed look, from 0 to 1. */
@@ -173,9 +231,9 @@ function applyFinish(
   shader: WebGLProgramParametersWithUniforms,
   { pattern, color, axis = "z" }: Finish,
 ) {
-  const { normal, scratches } = pattern
+  const { brush, normal, scratches } = pattern
     ? PATTERNS[pattern]
-    : { normal: "", scratches: "" };
+    : { brush: "", normal: "", scratches: "" };
   const isMetal = color === "metals" || color === "engraved";
 
   shader.vertexShader = shader.vertexShader
@@ -190,10 +248,12 @@ function applyFinish(
   };
   after("common", FRAGMENT_PARS);
   if (isMetal) after("map_fragment", METAL_COLOR);
+  // Runs before the code below adds to the same place, so it ends up last.
+  if (brush) after("color_fragment", brush);
   if (color === "engraved") after("color_fragment", LETTERING);
   if (isMetal) after("metalnessmap_fragment", RUBY_SURFACE);
   if (color === "etched") after("roughnessmap_fragment", ETCHED_LETTERS);
-  after("normal_fragment_maps", normal);
+  after("normal_fragment_maps", NEAR_LAMPS + normal);
   if (scratches) {
     after(
       "lights_physical_fragment",

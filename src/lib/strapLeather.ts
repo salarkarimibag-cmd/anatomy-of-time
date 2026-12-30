@@ -1,5 +1,3 @@
-import gsap from "gsap";
-import { invalidate } from "@react-three/fiber";
 import {
   Color,
   FrontSide,
@@ -9,6 +7,7 @@ import {
   type WebGLProgramParametersWithUniforms,
 } from "three";
 import { STRAP_COLORS, type StrapColor } from "@/config/scene";
+import { fadeColor, type Fade } from "./fadeColor";
 
 const leatherColor = { value: new Color(STRAP_COLORS[0].hex) };
 
@@ -91,23 +90,7 @@ export function createLeather(source: MeshStandardMaterial, grain: Texture) {
   return material;
 }
 
-export function fadeStrapColor(
-  { hex, thread }: StrapColor,
-  duration: number,
-  delay: number,
-) {
-  const fade = (color: Color, target: string) => {
-    const { r, g, b } = new Color(target);
-    gsap.to(color, {
-      r,
-      g,
-      b,
-      duration,
-      delay,
-      overwrite: true,
-      onUpdate: () => invalidate(),
-    });
-  };
-  fade(leatherColor.value, hex);
-  fade(threadMaterial.color, thread);
+export function fadeStrapColor({ hex, thread }: StrapColor, fade: Fade) {
+  fadeColor(leatherColor.value, hex, fade);
+  fadeColor(threadMaterial.color, thread, fade);
 }

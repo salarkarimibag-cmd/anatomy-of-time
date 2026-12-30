@@ -4,9 +4,9 @@ import { Suspense } from "react";
 import { Canvas } from "@react-three/fiber";
 import type { Direction } from "@/config/locales";
 import {
-  BACKGROUND_COLOR,
   CAMERA_FOV,
   RESOLUTION_RANGE,
+  STRAP_COLORS,
 } from "@/config/scene";
 import { AdaptiveResolution } from "./AdaptiveResolution";
 import { Backdrop } from "./Backdrop";
@@ -23,7 +23,7 @@ export function Scene({ direction }: { direction: Direction }) {
       frameloop="demand"
       shadows="percentage"
     >
-      <color attach="background" args={[BACKGROUND_COLOR]} />
+      <color attach="background" args={[STRAP_COLORS[0].wall]} />
       <Suspense fallback={null}>
         <Watch />
         <StudioLights />

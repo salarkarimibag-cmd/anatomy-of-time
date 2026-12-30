@@ -1,6 +1,7 @@
 import { invalidate } from "@react-three/fiber";
 import gsap from "gsap";
 import type { StrapColor } from "@/config/scene";
+import { fadeWallColor } from "./backdropMaterial";
 import { stage } from "./stage";
 import { fadeStrapColor } from "./strapLeather";
 
@@ -11,9 +12,10 @@ const FADE_DELAY = 0.6;
 const FADE_SECONDS = 0.8;
 
 /**
- * Turns the watch once around and changes the strap on the way. A visitor who
- * picks again during the turn gets the new colour in the same turn, so quick
- * clicks never make the watch jump. With reduced motion only the colour fades.
+ * Turns the watch once around and changes the strap and the wall behind it
+ * on the way. A visitor who picks again during the turn gets the new colours in
+ * the same turn, so quick clicks never make the watch jump. With
+ * reduced motion only the colours fade.
  */
 export function changeStrap(color: StrapColor) {
   const { spin } = stage;
@@ -21,7 +23,9 @@ export function changeStrap(color: StrapColor) {
     gsap.isTweening(spin) ||
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  fadeStrapColor(color, FADE_SECONDS, skipsSpin ? 0 : FADE_DELAY);
+  const fade = { duration: FADE_SECONDS, delay: skipsSpin ? 0 : FADE_DELAY };
+  fadeStrapColor(color, fade);
+  fadeWallColor(color, fade);
   if (skipsSpin) return;
 
   gsap.fromTo(
