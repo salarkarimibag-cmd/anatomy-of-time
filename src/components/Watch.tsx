@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useMemo, useRef } from "react";
 import { useGLTF } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import {
@@ -10,15 +10,19 @@ import {
   type Mesh,
   type MeshStandardMaterial,
 } from "three";
+import { PART_FINISHES, WHEEL_FINISH } from "@/config/finishes";
 import {
+  GEAR_MOTIONS,
   LAYER_NAMES,
   WATCH_LAYERS,
   WATCH_MODEL_URL,
   WATCH_SCALE,
   type LayerName,
 } from "@/config/scene";
+import { createFinish } from "@/lib/metalFinish";
 import { stage } from "@/lib/stage";
 import { tintLeather } from "@/lib/strapLeather";
+import { Gear } from "./Gear";
 import { PART_MATERIALS } from "./partMaterials";
 import { WatchHands } from "./WatchHands";
 
@@ -32,9 +36,25 @@ type HandName = "hourHand" | "minuteHand" | "secondHand";
 type StandardMesh = Mesh<BufferGeometry, MeshStandardMaterial>;
 type WatchNodes = Record<LayerPart | HandName | "strap", StandardMesh>;
 
+/** Gives every part its finish. The strap and the glass keep their own look. */
+function finishParts(nodes: WatchNodes): WatchNodes {
+  const finished = { ...nodes };
+  for (const part of Object.keys(nodes) as (keyof WatchNodes)[]) {
+    const finish =
+      PART_FINISHES[part] ?? (GEAR_MOTIONS[part] && WHEEL_FINISH);
+    if (!finish) continue;
+    finished[part] = nodes[part].clone();
+    finished[part].material = createFinish(nodes[part].material, finish);
+  }
+  return finished;
+}
+
 export function Watch() {
   const gltf = useGLTF(WATCH_MODEL_URL, USE_DRACO);
-  const nodes = gltf.nodes as unknown as WatchNodes;
+  const nodes = useMemo(
+    () => finishParts(gltf.nodes as unknown as WatchNodes),
+    [gltf.nodes],
+  );
   const watchRef = useRef<Group>(null);
   const rotorRef = useRef<Mesh>(null);
   const layerRefs = useRef(new Map<LayerName, Group>());
@@ -79,17 +99,25 @@ export function Watch() {
             else layerRefs.current.delete(name);
           }}
         >
-          {WATCH_LAYERS[name].parts.map((part) => (
-            <mesh
-              key={part}
-              ref={part === "rotor" ? rotorRef : undefined}
-              position={nodes[part].position}
-              geometry={nodes[part].geometry}
-              material={nodes[part].material}
-            >
-              {PART_MATERIALS[part]}
-            </mesh>
-          ))}
+          {WATCH_LAYERS[name].parts.map((part) => {
+            const motion = GEAR_MOTIONS[part];
+            if (motion !== undefined) {
+              return <Gear key={part} wheel={nodes[part]} motion={motion} />;
+            }
+            return (
+              <mesh
+                key={part}
+                castShadow={!PART_MATERIALS[part]}
+                receiveShadow
+                ref={part === "rotor" ? rotorRef : undefined}
+                position={nodes[part].position}
+                geometry={nodes[part].geometry}
+                material={nodes[part].material}
+              >
+                {PART_MATERIALS[part]}
+              </mesh>
+            );
+          })}
           {name === "hands" && (
             <WatchHands
               hour={nodes.hourHand}

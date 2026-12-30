@@ -20,19 +20,77 @@ export const WATCH_LAYERS = {
   bezel: { parts: ["bezel"], explodedZ: 0.058 },
   hands: { parts: [], explodedZ: 0.044 },
   dial: { parts: ["dial"], explodedZ: 0.032 },
-  frontBridge: { parts: ["frontBridge"], explodedZ: 0.02 },
-  frontGears: { parts: ["frontGears"], explodedZ: 0.01 },
-  mainplate: { parts: ["mainplate"], explodedZ: 0 },
+  frontBridge: { parts: ["frontBridge", "centreWheelTop"], explodedZ: 0.02 },
+  frontGears: {
+    parts: [
+      "frontGears",
+      "frontWheel1",
+      "frontWheel2",
+      "frontWheel3",
+      "frontWheel4",
+      "frontWheel5",
+      "frontWheel6",
+      "escapeWheel",
+      "centreWheel",
+      "balance",
+    ],
+    explodedZ: 0.01,
+  },
+  mainplate: { parts: ["mainplate", "caseback"], explodedZ: 0 },
   case: { parts: ["case", "crown"], explodedZ: -0.012 },
-  backGears: { parts: ["backGears"], explodedZ: -0.028 },
+  backGears: {
+    parts: [
+      "backGears",
+      "barrel",
+      "backWheel1",
+      "backWheel2",
+      "backWheel3",
+      "backWheel4",
+      "backWheel5",
+    ],
+    explodedZ: -0.028,
+  },
   backBridge: { parts: ["backBridge"], explodedZ: -0.04 },
   rotor: { parts: ["rotor"], explodedZ: -0.052 },
-  caseback: { parts: ["caseback", "casebackRing"], explodedZ: -0.066 },
+  caseback: { parts: ["casebackRing"], explodedZ: -0.066 },
   backCrystal: { parts: ["backCrystal"], explodedZ: -0.08 },
 } as const;
 
 export type LayerName = keyof typeof WATCH_LAYERS;
 export const LAYER_NAMES = Object.keys(WATCH_LAYERS) as LayerName[];
+
+/** Speed of the slowest wheels, in radians per second. */
+export const GEAR_SPEED = 0.15;
+/** The balance swings back and forth: how far, in radians, and how often. */
+export const BALANCE_SWING = 0.9;
+export const BALANCE_SECONDS = 1.2;
+
+/** Speed as a multiple of GEAR_SPEED, or "swing" for the balance. */
+export type GearMotion = number | "swing";
+
+/**
+ * How each wheel moves. Wheels that touch turn in opposite directions, and a
+ * smaller wheel turns faster by the ratio of the two radii. Real wheels are
+ * mostly too slow to see, so these are faster than in a real watch.
+ */
+export const GEAR_MOTIONS: Partial<Record<string, GearMotion>> = {
+  frontWheel1: 1,
+  frontWheel2: -1.7,
+  frontWheel3: 2.2,
+  frontWheel4: -2.3,
+  frontWheel5: -2.4,
+  frontWheel6: 2.4,
+  escapeWheel: -2.3,
+  centreWheel: 2.1,
+  centreWheelTop: 2.1,
+  balance: "swing",
+  barrel: 1,
+  backWheel1: -1.9,
+  backWheel2: -2.3,
+  backWheel3: 2.4,
+  backWheel4: -2.7,
+  backWheel5: 2.9,
+};
 
 /** Everything the scroll can change about how the scene is seen. */
 export type Shot = {

@@ -20,18 +20,39 @@ const OUTPUT = "public/models/watch.glb";
 const DIAL_CENTER = [-0.00004, 0.0424, 0.0336];
 const DIAL_TILT = 0.1757;
 
-/** Parts identified by eye. Numbers are piece indices in the original mesh. */
+/** Wheels that turn on their own axis. Numbers are piece indices in the original mesh. */
+const WHEEL_PIECES = {
+  frontWheel1: [31],
+  frontWheel2: [35],
+  frontWheel3: [17],
+  frontWheel4: [152],
+  frontWheel5: [99],
+  frontWheel6: [269],
+  escapeWheel: [45],
+  centreWheel: [259],
+  centreWheelTop: [130],
+  balance: [213],
+  barrel: [138, 170],
+  backWheel1: [117],
+  backWheel2: [248],
+  backWheel3: [254],
+  backWheel4: [88, 178],
+  backWheel5: [197],
+};
+
+/** Parts identified by eye, by the same piece indices. */
 const PIECES_BY_PART = {
+  ...WHEEL_PIECES,
   bezel: [240, 122],
   secondHand: [133],
   minuteHand: [134],
   hourHand: [161],
   dial: [150],
-  frontGears: [45, 67, 77, 79, 98, 99, 207, 213, 236, 259, 269],
+  frontGears: [67, 77, 79, 98, 207, 236],
   mainplate: [158],
   case: [218],
   crown: [53, 156, 206],
-  backGears: [47, 88, 117, 178, 197, 211, 241, 257],
+  backGears: [47, 211, 241, 257],
   rotor: [100, 173, 200],
   caseback: [271],
   casebackRing: [94],
@@ -153,12 +174,17 @@ function choosePart(pieceIndex, { min, max }) {
   return max[2] > BACK_BRIDGE_FRONT ? "backGears" : "backBridge";
 }
 
-/** Moves the rotor's bearing to the origin and returns where it was. */
-function centreRotor(positions) {
+/** Moves a part's axle to the origin and returns where it was. */
+function centreOnPivot(positions, pivot) {
   for (let i = 0; i < positions.length; i++) {
-    positions[i] -= ROTOR_PIVOT[i % 3];
+    positions[i] -= pivot[i % 3];
   }
-  return ROTOR_PIVOT;
+  return pivot;
+}
+
+/** A wheel is round, so its axle is in the middle of its bounds. */
+function findAxle({ min, max }) {
+  return [(min[0] + max[0]) / 2, (min[1] + max[1]) / 2, 0];
 }
 
 /** Moves a hand's pivot to the origin, turns it to 12 o'clock and returns the pivot. */
@@ -223,7 +249,19 @@ function addPart(name, source, indices) {
   if (HUB_RADIUS[name]) {
     node.setTranslation(alignHand(positions, normals, HUB_RADIUS[name]));
   }
-  if (name === "rotor") node.setTranslation(centreRotor(positions));
+  if (name === "rotor") {
+    node.setTranslation(centreOnPivot(positions, ROTOR_PIVOT));
+  }
+  if (name === "crown") {
+    // The crown turns around the x axis, so only y and z need centring.
+    const { min, max } = getBounds(positions, newIndices);
+    const axle = [0, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2];
+    node.setTranslation(centreOnPivot(positions, axle));
+  }
+  if (WHEEL_PIECES[name]) {
+    const axle = findAxle(getBounds(positions, newIndices));
+    node.setTranslation(centreOnPivot(positions, axle));
+  }
 
   const accessor = (type, array) =>
     document.createAccessor().setType(type).setArray(array).setBuffer(buffer);

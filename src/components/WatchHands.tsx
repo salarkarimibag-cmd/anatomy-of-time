@@ -37,18 +37,24 @@ export function WatchHands({ hour, minute, second }: WatchHandsProps) {
   return (
     <>
       <mesh
+        castShadow
+        receiveShadow
         ref={hourRef}
         geometry={hour.geometry}
         material={hour.material}
         position={hour.position}
       />
       <mesh
+        castShadow
+        receiveShadow
         ref={minuteRef}
         geometry={minute.geometry}
         material={minute.material}
         position={minute.position}
       />
       <mesh
+        castShadow
+        receiveShadow
         ref={secondRef}
         geometry={second.geometry}
         material={second.material}

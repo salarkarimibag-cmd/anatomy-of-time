@@ -1,6 +1,10 @@
 "use client";
 
 import { Environment, Lightformer } from "@react-three/drei";
+import { BackSide } from "three";
+
+const ROOM_SIZE = 20;
+const ROOM_COLOR = "#363431";
 
 /** Glowing panels that exist only as reflections on the metal and glass. */
 export function StudioLights() {
@@ -37,6 +41,11 @@ export function StudioLights() {
         scale={[8, 5]}
         target={[0, 0, 0]}
       />
+      {/* Room: a faint glow all around, so flat metal is never fully black */}
+      <mesh scale={ROOM_SIZE}>
+        <sphereGeometry />
+        <meshBasicMaterial color={ROOM_COLOR} side={BackSide} />
+      </mesh>
     </Environment>
   );
 }
