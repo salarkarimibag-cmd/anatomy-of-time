@@ -5,6 +5,7 @@
  * creases around small uneven pebbles, so this draws a Voronoi pattern with
  * bent edges, adds pores and saves the result for the strap's shader:
  * red and green hold the slope of the surface, blue holds its height.
+ * A small piece of it, lit from above, becomes the picture on the colour buttons.
  *
  * Run: npm run model:leather
  */
@@ -14,6 +15,16 @@ import sharp from "sharp";
 const OUTPUT_FOLDER = "public/textures";
 const OUTPUT = `${OUTPUT_FOLDER}/leather-grain.jpg`;
 const SIZE = 768;
+
+const SWATCH_OUTPUT = `${OUTPUT_FOLDER}/leather-swatch.jpg`;
+/** Large enough for a button on a phone with three pixels per CSS pixel. */
+const SWATCH_SIZE = 144;
+/** The picture shows this share of the tile, so that the grain looks fine. */
+const SWATCH_SHARE = 0.5;
+/** How strongly the slopes catch the light, and how dark the creases are. */
+const SWATCH_LIGHT = 0.09;
+const SWATCH_CREASES = 0.14;
+
 const JPEG_OPTIONS = {
   quality: 72,
   chromaSubsampling: "4:4:4",
@@ -114,6 +125,8 @@ for (let y = 0; y < SIZE; y++) {
 const heightAt = (x, y) => heights[wrap(y, SIZE) * SIZE + wrap(x, SIZE)];
 const toByte = (value) => Math.round(Math.min(Math.max(value, 0), 1) * 255);
 const pixels = Buffer.alloc(SIZE * SIZE * 3);
+const swatchCut = SIZE * SWATCH_SHARE;
+const swatch = Buffer.alloc(swatchCut * swatchCut);
 for (let y = 0; y < SIZE; y++) {
   for (let x = 0; x < SIZE; x++) {
     const slopeX = (heightAt(x - 1, y) - heightAt(x + 1, y)) * SLOPE;
@@ -126,6 +139,12 @@ for (let y = 0; y < SIZE; y++) {
       ],
       (y * SIZE + x) * 3,
     );
+    if (x < swatchCut && y < swatchCut) {
+      // Middle grey leaves the colour under the picture as it is.
+      const light = 0.5 - slopeY * SWATCH_LIGHT;
+      const shade = (1 - heightAt(x, y)) * SWATCH_CREASES;
+      swatch[y * swatchCut + x] = toByte(light - shade);
+    }
   }
 }
 
@@ -133,3 +152,9 @@ await mkdir(OUTPUT_FOLDER, { recursive: true });
 await sharp(pixels, { raw: { width: SIZE, height: SIZE, channels: 3 } })
   .jpeg(JPEG_OPTIONS)
   .toFile(OUTPUT);
+await sharp(swatch, {
+  raw: { width: swatchCut, height: swatchCut, channels: 1 },
+})
+  .resize(SWATCH_SIZE)
+  .jpeg({ quality: JPEG_OPTIONS.quality, mozjpeg: true })
+  .toFile(SWATCH_OUTPUT);

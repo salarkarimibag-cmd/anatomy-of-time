@@ -1,6 +1,8 @@
 export const WATCH_MODEL_URL = "/models/watch.glb";
 /** Relief of the strap, drawn by scripts/leather-grain.mjs. */
 export const LEATHER_GRAIN_URL = "/textures/leather-grain.jpg";
+/** Grey picture of lit leather; middle grey stands for the strap's own colour. */
+export const LEATHER_SWATCH_URL = "/textures/leather-swatch.jpg";
 /** Letters on the buckle, drawn by scripts/buckle-engraving.mjs. */
 export const BUCKLE_ENGRAVING_URL = "/textures/buckle-engraving.png";
 
