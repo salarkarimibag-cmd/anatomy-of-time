@@ -25,6 +25,8 @@ const ROTOR_MOVE = 2.4;
 
 /** A full turn: the rotor must rest where it hides the marks under it. */
 const ROTOR_TURN = Math.PI * 2;
+/** The marks on the wall turn slowly through the whole story. */
+const BACKDROP_TURN = Math.PI * 0.75;
 
 const furthestLayer = Math.max(
   ...LAYER_NAMES.map((name) => Math.abs(WATCH_LAYERS[name].explodedZ)),
@@ -102,8 +104,12 @@ export function createStoryTimeline(
   }
 
   // The last screen is already visible when scrolling ends, hence the -1.
-  // The empty tween stretches the timeline to exactly that length.
-  timeline.set({}, {}, sectionStart - 1);
+  // This tween also stretches the timeline to exactly that length.
+  timeline.to(
+    stage.backdrop,
+    { angle: BACKDROP_TURN, duration: sectionStart - 1, ease: "none" },
+    0,
+  );
 }
 
 /** Glides the camera to a shot, arriving at `end`. */

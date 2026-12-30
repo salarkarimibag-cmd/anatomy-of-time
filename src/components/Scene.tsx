@@ -5,6 +5,7 @@ import { Canvas } from "@react-three/fiber";
 import type { Direction } from "@/config/locales";
 import { BACKGROUND_COLOR, CAMERA_FOV } from "@/config/scene";
 import { AdaptiveResolution } from "./AdaptiveResolution";
+import { Backdrop } from "./Backdrop";
 import { KeyLight } from "./KeyLight";
 import { StageDirector } from "./StageDirector";
 import { StudioLights } from "./StudioLights";
@@ -18,7 +19,8 @@ export function Scene({ direction }: { direction: Direction }) {
         <Watch />
         <StudioLights />
         <StageDirector direction={direction} />
-        {/* After StageDirector: it follows the camera of the same frame. */}
+        {/* After StageDirector: they follow the camera of the same frame. */}
+        <Backdrop />
         <KeyLight />
         <AdaptiveResolution />
       </Suspense>

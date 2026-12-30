@@ -18,6 +18,8 @@ export const stage = {
   drag: { yaw: 0, pitch: 0 },
   /** The turn that shows a new strap, in radians. */
   spin: { angle: 0 },
+  /** How far the marks on the wall have turned, in radians. */
+  backdrop: { angle: 0 },
   /** Opening light sweep, played once when the model has loaded. */
   intro: { brightness: 0, lightOffset: -1.6 },
 };
