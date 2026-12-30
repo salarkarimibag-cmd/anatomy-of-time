@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "lenis/dist/lenis.css";
 import "../globals.css";
+import { LOCALE_FONTS } from "../fonts";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { DEFAULT_LOCALE, LOCALE_NAMES, LOCALES } from "@/config/locales";
 import { getDictionary, getLocale } from "@/dictionaries";
@@ -27,8 +28,12 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
   const { languages } = await getDictionary();
 
   return (
-    <html lang={locale} dir={LOCALES[locale].direction}>
-      <body className="bg-background text-foreground antialiased">
+    <html
+      lang={locale}
+      dir={LOCALES[locale].direction}
+      className={LOCALE_FONTS[locale]}
+    >
+      <body className="bg-background font-light text-foreground antialiased">
         <LanguageSwitch current={locale} label={languages} />
         {children}
       </body>

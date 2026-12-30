@@ -1,3 +1,4 @@
+import { LOCALE_FONTS } from "@/app/fonts";
 import { LOCALE_NAMES, LOCALES, type Locale } from "@/config/locales";
 
 type LanguageSwitchProps = { current: Locale; label: string };
@@ -20,7 +21,7 @@ export function LanguageSwitch({ current, label }: LanguageSwitchProps) {
           lang={name}
           hrefLang={name}
           aria-current={name === current ? "true" : undefined}
-          className="text-foreground/60 underline-offset-8 hover:text-foreground aria-[current]:text-foreground aria-[current]:underline"
+          className={`${LOCALE_FONTS[name]} font-sans text-foreground/60 underline-offset-8 hover:text-foreground aria-[current]:text-foreground aria-[current]:underline`}
         >
           {LOCALES[name].label}
         </a>

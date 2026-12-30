@@ -4,3 +4,10 @@
   --color-background: #080706;
   --color-foreground: #f3ece2;
 }
+
+/* `inline` reads the variables where a class is used, so one element can
+   switch to another language's fonts. */
+@theme inline {
+  --font-sans: var(--font-text), sans-serif;
+  --font-display: var(--font-title), serif;
+}
