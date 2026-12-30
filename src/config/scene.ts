@@ -12,6 +12,12 @@ export const CAMERA_FOV = 35;
 /** In windows narrower than this (width / height) the watch gets smaller. */
 export const FULL_SIZE_ASPECT = { landscape: 2, portrait: 0.6 };
 
+/**
+ * Lowest and highest number of canvas pixels per CSS pixel. Many phones have
+ * three; AdaptiveResolution lowers it where that is too much work.
+ */
+export const RESOLUTION_RANGE: [number, number] = [1, 3];
+
 export const BACKGROUND_COLOR = "#080706";
 
 /**
