@@ -29,7 +29,11 @@ const METALNESS = 229;
 
 /** Rounds off the staircase that enlarging leaves on the letters. */
 const SMOOTHING = 3;
-const JPEG_OPTIONS = { quality: 92, chromaSubsampling: "4:4:4" };
+const JPEG_OPTIONS = {
+  quality: 80,
+  chromaSubsampling: "4:4:4",
+  mozjpeg: true,
+};
 
 const CHANNELS = 3;
 

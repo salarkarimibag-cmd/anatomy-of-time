@@ -5,6 +5,7 @@
  * pieces, sorts them into parts and writes a GLB with one node per part.
  * In the output the dial centre is the origin and +z points out of the dial,
  * so moving a part along z takes the watch apart. Hands point to 12 o'clock.
+ * The result is compressed for the web by compress-model.mjs.
  *
  * Run: npm run model:split
  */
@@ -12,6 +13,8 @@ import { stat, writeFile } from "node:fs/promises";
 import { NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { prune } from "@gltf-transform/functions";
+import { MeshoptEncoder } from "meshoptimizer";
+import { compressModel } from "./compress-model.mjs";
 import { redrawEngraving, toRingUv } from "./engraving.mjs";
 
 const SOURCE = "assets/models/watch.glb";
@@ -230,7 +233,9 @@ function alignHand(positions, normals, hubRadius) {
   return [...rotate([pivotX, pivotY], -toTwelve), 0];
 }
 
-const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
+const io = new NodeIO()
+  .registerExtensions(ALL_EXTENSIONS)
+  .registerDependencies({ "meshopt.encoder": MeshoptEncoder });
 const document = await io.read(SOURCE);
 const root = document.getRoot();
 const [buffer] = root.listBuffers();
@@ -355,12 +360,16 @@ for (const [part, indices] of indicesByPart) {
   addPart(part, chooseSource(part), indices);
 }
 for (const [name, primitive] of Object.entries({ crystal, backCrystal })) {
-  const source = readPrimitive(primitive);
+  // The site gives the glass a material of its own.
+  const source = { ...readPrimitive(primitive), material: null };
   addPart(name, source, [...source.indices]);
 }
 
 sourceNodes.forEach((node) => node.dispose());
+// Only the original glass used it, and its texture would stay in the file.
+document.disposeExtension("KHR_materials_transmission");
 await document.transform(prune());
+await compressModel(document);
 await io.write(OUTPUT, document);
 const { size: bytes } = await stat(OUTPUT);
 await writeFile(OUTPUT_INFO, `${JSON.stringify({ bytes }, null, 2)}\n`);

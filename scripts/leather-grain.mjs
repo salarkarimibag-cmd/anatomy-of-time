@@ -14,7 +14,11 @@ import sharp from "sharp";
 const OUTPUT_FOLDER = "public/textures";
 const OUTPUT = `${OUTPUT_FOLDER}/leather-grain.jpg`;
 const SIZE = 768;
-const JPEG_OPTIONS = { quality: 86, chromaSubsampling: "4:4:4" };
+const JPEG_OPTIONS = {
+  quality: 72,
+  chromaSubsampling: "4:4:4",
+  mozjpeg: true,
+};
 
 /** Pebbles along one side of the tile. */
 const PEBBLES = 34;

@@ -11,6 +11,7 @@ import {
   type Mesh,
   type MeshStandardMaterial,
 } from "three";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { PART_FINISHES, WHEEL_FINISH } from "@/config/finishes";
 import {
@@ -55,7 +56,7 @@ export function Watch() {
   const gltf = useLoader(
     GLTFLoader,
     WATCH_MODEL_URL,
-    undefined,
+    (loader) => loader.setMeshoptDecoder(MeshoptDecoder),
     reportProgress,
   );
   const nodes = useMemo(
