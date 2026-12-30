@@ -29,8 +29,11 @@ const IMAGE = { width: 1200, height: 630 };
 const PAGE_WIDTH = 800;
 /** Photographed larger than needed: shrinking it afterwards smooths the edges. */
 const PIXEL_RATIO = 2;
-/** Long enough for the model to load and be drawn. */
-const SETTLE_MS = 9_000;
+/** The first visit is slow, because the development server builds the page. */
+const LONGEST_LOAD_MS = 60_000;
+const CHECK_EVERY_MS = 250;
+/** After loading, the light and the last details still need a few frames. */
+const SETTLE_MS = 2_000;
 const JPEG_OPTIONS = { quality: 88, chromaSubsampling: "4:4:4", mozjpeg: true };
 
 /** Ten past ten, as in watch advertisements: the hands frame the brand. */
@@ -41,6 +44,13 @@ const FREEZE_CLOCK = `
       super(...(args.length ? args : [2026, 0, 1, 10, 9, 35]));
     }
   };
+`;
+/** The loading dial disappears once the watch has been drawn. */
+const IS_LOADED = `
+  (() => {
+    const dial = document.querySelector("[role=progressbar]");
+    return Boolean(dial) && getComputedStyle(dial).visibility === "hidden";
+  })()
 `;
 /** Links and scroll hints make no sense in a still picture. */
 const HIDE_CONTROLS = `
@@ -100,6 +110,18 @@ async function openTab(host) {
     });
 }
 
+async function waitUntilLoaded(send) {
+  const deadline = Date.now() + LONGEST_LOAD_MS;
+  while (Date.now() < deadline) {
+    const { result } = await send("Runtime.evaluate", {
+      expression: IS_LOADED,
+    });
+    if (result.value === true) return;
+    await wait(CHECK_EVERY_MS);
+  }
+  throw new Error("The watch did not load in time.");
+}
+
 async function photograph(host, locale) {
   const send = await openTab(host);
   await send("Page.enable");
@@ -116,6 +138,7 @@ async function photograph(host, locale) {
   });
   await send("Page.addScriptToEvaluateOnNewDocument", { source: FREEZE_CLOCK });
   await send("Page.navigate", { url: `${SITE}/${locale}` });
+  await waitUntilLoaded(send);
   await wait(SETTLE_MS);
   await send("Runtime.evaluate", { expression: HIDE_CONTROLS });
 
