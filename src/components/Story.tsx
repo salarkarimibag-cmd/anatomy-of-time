@@ -12,7 +12,10 @@ export function Story({ dictionary }: { dictionary: Dictionary }) {
     return (
       <section key={shot} style={{ height: `${screens * 100}svh` }}>
         <div className="sticky top-0 flex h-svh items-center portrait:items-end portrait:pb-16">
-          <div className="flex max-w-xl flex-col gap-4 px-10 lg:px-20">
+          <div
+            data-story-text
+            className="flex max-w-xl flex-col gap-4 px-10 lg:px-20"
+          >
             <Heading className="font-display text-5xl font-normal text-balance max-sm:portrait:text-4xl min-[90rem]:text-6xl">
               {title}
             </Heading>

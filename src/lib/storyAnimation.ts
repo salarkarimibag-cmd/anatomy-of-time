@@ -25,6 +25,8 @@ const ROTOR_MOVE = 2.4;
 
 /** A full turn: the rotor must rest where it hides the marks under it. */
 const ROTOR_TURN = Math.PI * 2;
+/** On upright screens a text is gone after rising this share of the screen. */
+const TEXT_FADE_RISE = 0.06;
 /** The marks on the wall turn slowly through the whole story. */
 const BACKDROP_TURN = Math.PI * 0.75;
 
@@ -177,6 +179,32 @@ export function createStills(
       },
     });
   });
+}
+
+/**
+ * For upright screens, where the watch stands above the text: each text fades
+ * as it starts to rise, so it never crosses the watch. The last one stays,
+ * because the watch leaves together with it.
+ */
+export function fadeLeavingTexts(story: HTMLElement) {
+  for (const section of [...story.children].slice(0, -1)) {
+    const text = section.querySelector<HTMLElement>("[data-story-text]");
+    const panel = section.firstElementChild;
+    if (!text || !panel) continue;
+
+    // The sticky panel starts to rise when the end of its section reaches it.
+    gsap.to(text, {
+      opacity: 0,
+      ease: "none",
+      scrollTrigger: {
+        trigger: section,
+        start: () => `bottom ${panel.clientHeight}px`,
+        end: () => `bottom ${panel.clientHeight * (1 - TEXT_FADE_RISE)}px`,
+        scrub: true,
+        invalidateOnRefresh: true,
+      },
+    });
+  }
 }
 
 /** Light glides over the watch. Returns a function that stops it. */

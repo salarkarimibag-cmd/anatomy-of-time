@@ -12,6 +12,7 @@ import { startLiveliness } from "@/lib/liveliness";
 import {
   createStills,
   createStoryTimeline,
+  fadeLeavingTexts,
   startSmoothScroll,
 } from "@/lib/storyAnimation";
 import { LoadingDial } from "./LoadingDial";
@@ -49,6 +50,7 @@ export function Experience({
     if (!canvas || !story) return;
 
     const media = gsap.matchMedia();
+    media.add("(orientation: portrait)", () => fadeLeavingTexts(story));
     // Runs again when the visitor turns the phone.
     for (const orientation of ["landscape", "portrait"] as const) {
       const screen = `(orientation: ${orientation})`;
