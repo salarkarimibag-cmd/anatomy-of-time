@@ -1,6 +1,7 @@
 import { invalidate } from "@react-three/fiber";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { SplitText } from "gsap/SplitText";
 import Lenis from "lenis";
 import {
   LAYER_NAMES,
@@ -27,6 +28,12 @@ const ROTOR_MOVE = 2.4;
 const ROTOR_TURN = Math.PI * 2;
 /** On upright screens a text is gone after rising this share of the screen. */
 const TEXT_FADE_RISE = 0.06;
+/** A text appears once the top of its section has risen to this height. */
+const REVEAL_START = "top 40%";
+const REVEAL_SECONDS = 1.1;
+const REVEAL_STAGGER = 0.14;
+/** How far each line rises, as a share of its own height. */
+const REVEAL_RISE = 45;
 /** The marks on the wall turn slowly through the whole story. */
 const BACKDROP_TURN = Math.PI * 0.75;
 
@@ -203,6 +210,39 @@ export function fadeLeavingTexts(story: HTMLElement) {
         scrub: true,
         invalidateOnRefresh: true,
       },
+    });
+  }
+}
+
+/**
+ * Brings in each text line by line when the visitor reaches it, and takes it
+ * away again on the way back. The first text is left alone: it is already on
+ * screen before the JavaScript runs, so hiding it would make it blink.
+ */
+export function revealTexts(story: HTMLElement) {
+  for (const section of [...story.children].slice(1)) {
+    const text = section.querySelector("[data-story-text]");
+    if (!text) continue;
+
+    // Only lines are split: Persian letters must stay joined. The lines are
+    // measured again when the font arrives or the width changes.
+    SplitText.create(text.querySelectorAll("h2, p"), {
+      type: "lines",
+      autoSplit: true,
+      aria: "none",
+      onSplit: ({ lines }) =>
+        gsap.from([...lines, ...text.querySelectorAll("fieldset")], {
+          opacity: 0,
+          yPercent: REVEAL_RISE,
+          duration: REVEAL_SECONDS,
+          stagger: REVEAL_STAGGER,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: section,
+            start: REVEAL_START,
+            toggleActions: "play none none reverse",
+          },
+        }),
     });
   }
 }

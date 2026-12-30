@@ -5,6 +5,7 @@ import { preload } from "react-dom";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { SplitText } from "gsap/SplitText";
 import { LOCALES, type Locale } from "@/config/locales";
 import {
   BUCKLE_ENGRAVING_URL,
@@ -17,13 +18,14 @@ import {
   createStills,
   createStoryTimeline,
   fadeLeavingTexts,
+  revealTexts,
   startSmoothScroll,
 } from "@/lib/storyAnimation";
 import { LoadingDial } from "./LoadingDial";
 import { Scene } from "./Scene";
 import { SceneBoundary } from "./SceneBoundary";
 
-gsap.registerPlugin(useGSAP, ScrollTrigger);
+gsap.registerPlugin(useGSAP, ScrollTrigger, SplitText);
 
 type ExperienceProps = {
   locale: Locale;
@@ -56,6 +58,9 @@ export function Experience({
 
     const media = gsap.matchMedia();
     media.add("(orientation: portrait)", () => fadeLeavingTexts(story));
+    media.add("(prefers-reduced-motion: no-preference)", () =>
+      revealTexts(story),
+    );
     // Runs again when the visitor turns the phone.
     for (const orientation of ["landscape", "portrait"] as const) {
       const screen = `(orientation: ${orientation})`;

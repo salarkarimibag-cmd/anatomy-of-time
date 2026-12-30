@@ -4,6 +4,9 @@
   /* The first strap's `wall` in config/scene.ts. Another strap replaces it. */
   --color-background: #14090a;
   --color-foreground: #f3ece2;
+  /* Wide screens: a title fills the space beside the watch. Upright ones: the
+     height decides, because the title stands below the watch. */
+  --text-title: clamp(2.25rem, max(7.5vw, 4.8svh), 8.5rem);
 }
 
 /* `inline` reads the variables where a class is used, so one element can
