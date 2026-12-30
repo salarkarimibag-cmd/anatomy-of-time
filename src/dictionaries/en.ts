@@ -5,6 +5,8 @@ export const en: Dictionary = {
     title: "Anatomy of Time",
     description:
       "An unofficial concept project: a mechanical watch that opens layer by layer.",
+    imageAlt:
+      "A watch with a burgundy leather strap and an open dial that shows its gears.",
   },
   story: {
     hero: { title: "Anatomy of Time", text: "Scroll to open it." },

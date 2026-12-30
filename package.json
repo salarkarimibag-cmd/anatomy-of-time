@@ -9,7 +9,8 @@
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "model:split": "node scripts/split-watch.mjs",
-    "model:leather": "node scripts/leather-grain.mjs"
+    "model:leather": "node scripts/leather-grain.mjs",
+    "social:images": "node scripts/social-images.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

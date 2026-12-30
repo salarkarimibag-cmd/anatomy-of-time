@@ -1,7 +1,10 @@
-/** `label` is each language's own name, so its speakers can recognise it. */
+/**
+ * `label` is each language's own name, so its speakers can recognise it.
+ * `openGraph` is the language code that social networks expect.
+ */
 export const LOCALES = {
-  en: { label: "English", direction: "ltr" },
-  fa: { label: "فارسی", direction: "rtl" },
+  en: { label: "English", direction: "ltr", openGraph: "en_US" },
+  fa: { label: "فارسی", direction: "rtl", openGraph: "fa_IR" },
 } as const;
 
 export type Locale = keyof typeof LOCALES;

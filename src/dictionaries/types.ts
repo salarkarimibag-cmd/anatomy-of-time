@@ -3,7 +3,7 @@ import type { SectionName } from "@/config/story";
 
 /** Every word on the site. TypeScript reports a language that misses one. */
 export type Dictionary = {
-  metadata: { title: string; description: string };
+  metadata: { title: string; description: string; imageAlt: string };
   story: Record<SectionName, { title: string; text: string }>;
   strap: { label: string; colors: Record<StrapColorName, string> };
   turn: { label: string; unit: string };
