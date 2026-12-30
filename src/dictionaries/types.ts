@@ -8,6 +8,7 @@ export type Dictionary = {
   strap: { label: string; colors: Record<StrapColorName, string> };
   turn: { label: string; unit: string };
   languages: string;
+  loading: { label: string; failed: string; retry: string };
   footer: {
     disclaimer: string;
     model: string;

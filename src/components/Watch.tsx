@@ -1,8 +1,8 @@
 "use client";
 
 import { useMemo, useRef } from "react";
-import { useGLTF, useTexture } from "@react-three/drei";
-import { useFrame } from "@react-three/fiber";
+import { useTexture } from "@react-three/drei";
+import { useFrame, useLoader } from "@react-three/fiber";
 import {
   RepeatWrapping,
   Texture,
@@ -11,6 +11,7 @@ import {
   type Mesh,
   type MeshStandardMaterial,
 } from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { PART_FINISHES, WHEEL_FINISH } from "@/config/finishes";
 import {
   GEAR_MOTIONS,
@@ -21,14 +22,13 @@ import {
   WATCH_SCALE,
   type LayerName,
 } from "@/config/scene";
+import { reportProgress } from "@/lib/loadState";
 import { createFinish } from "@/lib/metalFinish";
 import { stage } from "@/lib/stage";
 import { createLeather, threadMaterial } from "@/lib/strapLeather";
 import { Gear } from "./Gear";
 import { PART_MATERIALS } from "./partMaterials";
 import { WatchHands } from "./WatchHands";
-
-const USE_DRACO = false;
 
 /** Keeps textures sharp on surfaces seen at an angle. three.js defaults to 1. */
 Texture.DEFAULT_ANISOTROPY = 8;
@@ -52,7 +52,12 @@ function finishParts(nodes: WatchNodes): WatchNodes {
 }
 
 export function Watch() {
-  const gltf = useGLTF(WATCH_MODEL_URL, USE_DRACO);
+  const gltf = useLoader(
+    GLTFLoader,
+    WATCH_MODEL_URL,
+    undefined,
+    reportProgress,
+  );
   const nodes = useMemo(
     () => finishParts(gltf.nodes as unknown as WatchNodes),
     [gltf.nodes],

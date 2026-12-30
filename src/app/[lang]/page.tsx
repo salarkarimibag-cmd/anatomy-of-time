@@ -1,7 +1,6 @@
 import { Experience } from "@/components/Experience";
 import { Footer } from "@/components/Footer";
 import { Story } from "@/components/Story";
-import { LOCALES } from "@/config/locales";
 import { getDictionary, getLocale } from "@/dictionaries";
 
 export default async function Home() {
@@ -11,7 +10,7 @@ export default async function Home() {
   return (
     <>
       <main>
-        <Experience direction={LOCALES[locale].direction}>
+        <Experience locale={locale} loadingWords={dictionary.loading}>
           <Story dictionary={dictionary} />
         </Experience>
       </main>

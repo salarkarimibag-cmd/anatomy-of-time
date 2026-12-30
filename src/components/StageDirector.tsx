@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect } from "react";
-import { useFrame } from "@react-three/fiber";
+import { addAfterEffect, useFrame } from "@react-three/fiber";
 import { PerspectiveCamera } from "three";
 import type { Direction } from "@/config/locales";
+import { reportReady } from "@/lib/loadState";
 import { stage } from "@/lib/stage";
 import { playIntro } from "@/lib/storyAnimation";
 
@@ -12,7 +13,20 @@ export function StageDirector({ direction }: { direction: Direction }) {
   // The watch stands opposite the text: right in English, left in Persian.
   const side = direction === "rtl" ? -1 : 1;
 
-  useEffect(() => playIntro(), []);
+  // The first picture takes a while to draw. Starting the intro before it is
+  // done would skip the beginning of the light sweep.
+  useEffect(() => {
+    let stopIntro: (() => void) | undefined;
+    const stopWaiting = addAfterEffect(() => {
+      stopWaiting();
+      reportReady();
+      stopIntro = playIntro();
+    });
+    return () => {
+      stopWaiting();
+      stopIntro?.();
+    };
+  }, []);
 
   useFrame(({ camera, scene, size }) => {
     const { view, intro } = stage;

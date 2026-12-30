@@ -8,6 +8,7 @@
  *
  * Run: npm run model:split
  */
+import { stat, writeFile } from "node:fs/promises";
 import { NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { prune } from "@gltf-transform/functions";
@@ -15,6 +16,8 @@ import { redrawEngraving, toRingUv } from "./engraving.mjs";
 
 const SOURCE = "assets/models/watch.glb";
 const OUTPUT = "public/models/watch.glb";
+/** Tells the loading dial how large the model is. */
+const OUTPUT_INFO = "src/config/watchModel.json";
 
 /** Measured on the original, in metres and radians. */
 const DIAL_CENTER = [-0.00004, 0.0424, 0.0336];
@@ -359,6 +362,8 @@ for (const [name, primitive] of Object.entries({ crystal, backCrystal })) {
 sourceNodes.forEach((node) => node.dispose());
 await document.transform(prune());
 await io.write(OUTPUT, document);
+const { size: bytes } = await stat(OUTPUT);
+await writeFile(OUTPUT_INFO, `${JSON.stringify({ bytes }, null, 2)}\n`);
 
 console.table(
   root.listNodes().map((node) => ({

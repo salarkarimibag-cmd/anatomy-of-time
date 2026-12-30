@@ -31,6 +31,11 @@ export const fa: Dictionary = {
   },
   turn: { label: "چرخاندن ساعت", unit: "درجه" },
   languages: "زبان",
+  loading: {
+    label: "در حال بارگذاری ساعت",
+    failed: "ساعت بارگذاری نشد.",
+    retry: "دوباره امتحان کن",
+  },
   footer: {
     disclaimer:
       "این یک پروژه‌ی مفهومی و غیررسمی است و هیچ ارتباطی با Fossil یا Miyota ندارد.",

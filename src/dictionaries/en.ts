@@ -31,6 +31,11 @@ export const en: Dictionary = {
   },
   turn: { label: "Turn the watch", unit: "degrees" },
   languages: "Language",
+  loading: {
+    label: "Loading the watch",
+    failed: "The watch could not be loaded.",
+    retry: "Try again",
+  },
   footer: {
     disclaimer:
       "An unofficial concept project. It is not affiliated with or endorsed by Fossil or Miyota.",
