@@ -6,6 +6,8 @@ import {
   LAYER_NAMES,
   SHOTS,
   WATCH_LAYERS,
+  type Orientation,
+  type Shot,
   type ShotName,
 } from "@/config/scene";
 import { STORY, type StorySection } from "@/config/story";
@@ -48,33 +50,40 @@ export function startSmoothScroll() {
 }
 
 type Timeline = gsap.core.Timeline;
+type Shots = Record<ShotName, Shot>;
 
 /** What happens around the start of each section. */
 const SCENES: Record<
   StorySection["shot"],
-  (timeline: Timeline, start: number) => void
+  (timeline: Timeline, start: number, shots: Shots) => void
 > = {
   hero: () => {},
-  face: (timeline, start) => moveTo(timeline, "face", start),
-  exploded: (timeline, start) => {
-    moveTo(timeline, "exploded", start);
+  face: (timeline, start, shots) => moveTo(timeline, shots.face, start),
+  exploded: (timeline, start, shots) => {
+    moveTo(timeline, shots.exploded, start);
     openWatch(timeline, start);
   },
-  back: (timeline, start) => {
-    moveTo(timeline, "backOpen", start);
+  back: (timeline, start, shots) => {
+    moveTo(timeline, shots.backOpen, start);
     closeWatch(timeline, start);
-    moveTo(timeline, "back", start + LAYER_MOVE + LAYER_STAGGER);
+    moveTo(timeline, shots.back, start + LAYER_MOVE + LAYER_STAGGER);
     timeline.to(
       stage.rotor,
       { angle: ROTOR_TURN, duration: ROTOR_MOVE },
       start,
     );
   },
-  final: (timeline, start) => moveTo(timeline, "final", start),
+  final: (timeline, start, shots) => moveTo(timeline, shots.final, start),
 };
 
 /** One timeline for the whole story. Its playhead follows the scrollbar. */
-export function createStoryTimeline(story: HTMLElement) {
+export function createStoryTimeline(
+  story: HTMLElement,
+  orientation: Orientation,
+) {
+  const shots = SHOTS[orientation];
+  Object.assign(stage.view, shots.hero);
+
   const timeline = gsap.timeline({
     defaults: { ease: "power1.inOut" },
     onUpdate: render,
@@ -88,7 +97,7 @@ export function createStoryTimeline(story: HTMLElement) {
 
   let sectionStart = 0;
   for (const { shot, screens } of STORY) {
-    SCENES[shot](timeline, sectionStart);
+    SCENES[shot](timeline, sectionStart, shots);
     sectionStart += screens;
   }
 
@@ -98,10 +107,10 @@ export function createStoryTimeline(story: HTMLElement) {
 }
 
 /** Glides the camera to a shot, arriving at `end`. */
-function moveTo(timeline: Timeline, shot: ShotName, end: number) {
+function moveTo(timeline: Timeline, shot: Shot, end: number) {
   timeline.to(
     stage.view,
-    { ...SHOTS[shot], duration: CAMERA_MOVE },
+    { ...shot, duration: CAMERA_MOVE },
     end - CAMERA_MOVE,
   );
 }
@@ -133,7 +142,14 @@ function closeWatch(timeline: Timeline, start: number) {
 }
 
 /** For reduced motion: one still picture per section, changed with a fade. */
-export function createStills(story: HTMLElement, canvas: HTMLElement) {
+export function createStills(
+  story: HTMLElement,
+  canvas: HTMLElement,
+  orientation: Orientation,
+) {
+  const shots = SHOTS[orientation];
+  Object.assign(stage.view, shots.hero);
+
   STORY.forEach(({ shot }, index) => {
     ScrollTrigger.create({
       trigger: story.children[index],
@@ -141,7 +157,7 @@ export function createStills(story: HTMLElement, canvas: HTMLElement) {
       end: "bottom center",
       onToggle: ({ isActive }) => {
         if (!isActive) return;
-        Object.assign(stage.view, SHOTS[shot]);
+        Object.assign(stage.view, shots[shot]);
         for (const name of LAYER_NAMES) {
           stage.layers[name] =
             shot === "exploded" ? WATCH_LAYERS[name].explodedZ : 0;

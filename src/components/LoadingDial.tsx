@@ -1,5 +1,6 @@
 "use client";
 
+import type { CSSProperties } from "react";
 import type { Locale } from "@/config/locales";
 import { SHOTS } from "@/config/scene";
 import type { Dictionary } from "@/dictionaries/types";
@@ -7,7 +8,10 @@ import { useLoadState } from "@/lib/loadState";
 import { DialMarks } from "./DialMarks";
 
 /** The first shot moves the watch away from the text; the dial waits there. */
-const POSITION = `${(0.5 + SHOTS.hero.shift) * 100}%`;
+const POSITION = {
+  "--dial-start": `${(0.5 + SHOTS.landscape.hero.shift) * 100}%`,
+  "--dial-top": `${(0.5 - SHOTS.portrait.hero.lift) * 100}svh`,
+} as CSSProperties;
 
 type LoadingDialProps = { locale: Locale; words: Dictionary["loading"] };
 
@@ -18,8 +22,8 @@ export function LoadingDial({ locale, words }: LoadingDialProps) {
 
   return (
     <div
-      style={{ insetInlineStart: POSITION }}
-      className={`pointer-events-none fixed top-1/2 grid size-[min(56vh,28vw)] -translate-y-1/2 place-items-center text-center transition-[opacity,visibility] duration-700 motion-reduce:transition-none ltr:-translate-x-1/2 rtl:translate-x-1/2 ${
+      style={POSITION}
+      className={`pointer-events-none fixed start-(--dial-start) top-1/2 grid size-[min(56vh,28vw)] portrait:start-1/2 portrait:top-(--dial-top) portrait:size-[min(40svh,64vw)] -translate-y-1/2 place-items-center text-center transition-[opacity,visibility] duration-700 motion-reduce:transition-none ltr:-translate-x-1/2 rtl:translate-x-1/2 ${
         status === "ready" ? "invisible opacity-0" : ""
       }`}
     >

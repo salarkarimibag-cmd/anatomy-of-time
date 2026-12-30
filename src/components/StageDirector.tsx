@@ -35,13 +35,16 @@ export function StageDirector({ direction }: { direction: Direction }) {
     camera.position.set(view.cameraX, view.cameraY, view.cameraZ);
     camera.lookAt(0, 0, view.targetZ);
     if (camera instanceof PerspectiveCamera) {
-      camera.zoom = Math.min(size.width / size.height / FULL_SIZE_ASPECT, 1);
-      // Slides the picture sideways without changing the perspective.
+      const aspect = size.width / size.height;
+      const fullSizeAspect =
+        FULL_SIZE_ASPECT[aspect > 1 ? "landscape" : "portrait"];
+      camera.zoom = view.zoom * Math.min(aspect / fullSizeAspect, 1);
+      // Slides the picture without changing the perspective.
       camera.setViewOffset(
         size.width,
         size.height,
         -(view.shift * side + view.offset) * size.width,
-        0,
+        view.lift * size.height,
         size.width,
         size.height,
       );

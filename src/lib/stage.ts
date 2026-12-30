@@ -6,7 +6,7 @@ import { LAYER_NAMES, SHOTS, type LayerName, type Shot } from "@/config/scene";
  * React state, so scrolling never re-renders a component.
  */
 export const stage = {
-  view: { ...SHOTS.hero } as Shot,
+  view: { ...SHOTS.landscape.hero } as Shot,
   /** Distance of each layer from its closed position, in metres. */
   layers: Object.fromEntries(LAYER_NAMES.map((name) => [name, 0])) as Record<
     LayerName,

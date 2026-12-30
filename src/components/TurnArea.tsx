@@ -55,7 +55,7 @@ export function TurnArea({ words }: { words: Dictionary["turn"] }) {
       }
       onPointerMove={handlePointerMove}
       onKeyDown={handleKeyDown}
-      className="absolute inset-y-0 end-0 w-1/2 cursor-grab touch-pan-y rounded-lg outline-offset-[-1rem] select-none focus-visible:outline-1 focus-visible:outline-foreground/50 active:cursor-grabbing"
+      className="absolute top-0 end-0 h-full w-1/2 portrait:h-3/5 portrait:w-full cursor-grab touch-pan-y rounded-lg outline-offset-[-1rem] select-none focus-visible:outline-1 focus-visible:outline-foreground/50 active:cursor-grabbing"
     />
   );
 }

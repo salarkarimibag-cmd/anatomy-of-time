@@ -10,7 +10,7 @@ export const SECOND_HAND_STEPS = 6;
 
 export const CAMERA_FOV = 35;
 /** In windows narrower than this (width / height) the watch gets smaller. */
-export const FULL_SIZE_ASPECT = 2;
+export const FULL_SIZE_ASPECT = { landscape: 2, portrait: 0.6 };
 
 export const BACKGROUND_COLOR = "#080706";
 
@@ -110,6 +110,10 @@ export type Shot = {
    * width. The open watch reaches further to one side of its centre.
    */
   offset: number;
+  /** Moves the picture up, as a share of the screen height. */
+  lift: number;
+  /** Enlarges the picture without changing the perspective. */
+  zoom: number;
   /** Turns the watch around its vertical axis, in radians. */
   turn: number;
   /** Turns the studio lights around the watch, in radians. */
@@ -127,6 +131,8 @@ const HERO: Shot = {
   targetZ: 0,
   shift: 0.18,
   offset: 0,
+  lift: 0,
+  zoom: 1,
   turn: 0,
   lightAngle: 0,
   brightness: 1,
@@ -146,7 +152,7 @@ const EXPLODED: Shot = {
   strapOpacity: 0,
 };
 
-export const SHOTS = {
+const LANDSCAPE = {
   hero: HERO,
   face: {
     ...HERO,
@@ -171,7 +177,31 @@ export const SHOTS = {
   final: { ...HERO, turn: Math.PI * 2, dragAmount: 1 },
 } satisfies Record<string, Shot>;
 
-export type ShotName = keyof typeof SHOTS;
+export type ShotName = keyof typeof LANDSCAPE;
+
+/** On an upright screen the watch stands in the middle, above the text. */
+const UPRIGHT = { shift: 0, offset: 0, lift: 0.12 };
+/** Seen from above, the open watch reaches up the screen instead of across. */
+const UPRIGHT_EXPLODED = {
+  ...EXPLODED,
+  ...UPRIGHT,
+  cameraX: 1.1,
+  cameraY: 6.5,
+  zoom: 0.7,
+};
+
+const PORTRAIT: Record<ShotName, Shot> = {
+  hero: { ...LANDSCAPE.hero, ...UPRIGHT, zoom: 0.83 },
+  face: { ...LANDSCAPE.face, ...UPRIGHT, zoom: 0.64 },
+  exploded: UPRIGHT_EXPLODED,
+  backOpen: { ...UPRIGHT_EXPLODED, turn: LANDSCAPE.backOpen.turn },
+  back: { ...LANDSCAPE.back, ...UPRIGHT, zoom: 0.62 },
+  final: { ...LANDSCAPE.final, ...UPRIGHT, zoom: 0.83 },
+};
+
+/** Where the camera rests, for wide and for upright screens. */
+export const SHOTS = { landscape: LANDSCAPE, portrait: PORTRAIT };
+export type Orientation = keyof typeof SHOTS;
 
 /** Leather and thread colours for the last scene. The first leather is the model's own. */
 export const STRAP_COLORS = [

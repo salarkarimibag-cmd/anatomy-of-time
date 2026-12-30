@@ -25,7 +25,11 @@ type ExperienceProps = {
   children: ReactNode;
 };
 
-/** Keeps the canvas fixed behind the story and ties it to the scroll. */
+/**
+ * Keeps the canvas behind the story and ties it to the scroll. On an upright
+ * screen the canvas is sticky instead of fixed, so at the end it leaves
+ * together with the text and the two never cross.
+ */
 export function Experience({
   locale,
   loadingWords,
@@ -44,23 +48,31 @@ export function Experience({
     if (!canvas || !story) return;
 
     const media = gsap.matchMedia();
-    media.add("(prefers-reduced-motion: no-preference)", () => {
-      createStoryTimeline(story);
-      return startSmoothScroll();
-    });
-    media.add("(prefers-reduced-motion: reduce)", () => {
-      createStills(story, canvas);
-    });
+    // Runs again when the visitor turns the phone.
+    for (const orientation of ["landscape", "portrait"] as const) {
+      const screen = `(orientation: ${orientation})`;
+      media.add(`${screen} and (prefers-reduced-motion: no-preference)`, () => {
+        createStoryTimeline(story, orientation);
+        return startSmoothScroll();
+      });
+      media.add(`${screen} and (prefers-reduced-motion: reduce)`, () => {
+        createStills(story, canvas, orientation);
+      });
+    }
   });
 
   return (
     <>
-      <div ref={canvasRef} className="fixed inset-0" aria-hidden="true">
+      <div
+        ref={canvasRef}
+        className="fixed inset-x-0 top-0 h-svh portrait:sticky"
+        aria-hidden="true"
+      >
         <SceneBoundary>
           <Scene direction={LOCALES[locale].direction} />
         </SceneBoundary>
       </div>
-      <div ref={storyRef} className="relative">
+      <div ref={storyRef} className="relative portrait:-mt-[100svh]">
         {children}
       </div>
       <LoadingDial locale={locale} words={loadingWords} />
