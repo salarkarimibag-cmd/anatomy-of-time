@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
-    "model:split": "node scripts/split-watch.mjs"
+    "model:split": "node scripts/split-watch.mjs",
+    "model:leather": "node scripts/leather-grain.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

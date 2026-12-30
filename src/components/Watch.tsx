@@ -1,9 +1,10 @@
 "use client";
 
 import { useMemo, useRef } from "react";
-import { useGLTF } from "@react-three/drei";
+import { useGLTF, useTexture } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import {
+  RepeatWrapping,
   Texture,
   type BufferGeometry,
   type Group,
@@ -14,6 +15,7 @@ import { PART_FINISHES, WHEEL_FINISH } from "@/config/finishes";
 import {
   GEAR_MOTIONS,
   LAYER_NAMES,
+  LEATHER_GRAIN_URL,
   WATCH_LAYERS,
   WATCH_MODEL_URL,
   WATCH_SCALE,
@@ -21,7 +23,7 @@ import {
 } from "@/config/scene";
 import { createFinish } from "@/lib/metalFinish";
 import { stage } from "@/lib/stage";
-import { tintLeather } from "@/lib/strapLeather";
+import { createLeather, threadMaterial } from "@/lib/strapLeather";
 import { Gear } from "./Gear";
 import { PART_MATERIALS } from "./partMaterials";
 import { WatchHands } from "./WatchHands";
@@ -34,9 +36,9 @@ Texture.DEFAULT_ANISOTROPY = 8;
 type LayerPart = (typeof WATCH_LAYERS)[LayerName]["parts"][number];
 type HandName = "hourHand" | "minuteHand" | "secondHand";
 type StandardMesh = Mesh<BufferGeometry, MeshStandardMaterial>;
-type WatchNodes = Record<LayerPart | HandName | "strap", StandardMesh>;
+type WatchNodes = Record<LayerPart | HandName | "strap" | "stitching", StandardMesh>;
 
-/** Gives every part its finish. The strap and the glass keep their own look. */
+/** Gives every metal part its finish. */
 function finishParts(nodes: WatchNodes): WatchNodes {
   const finished = { ...nodes };
   for (const part of Object.keys(nodes) as (keyof WatchNodes)[]) {
@@ -58,7 +60,15 @@ export function Watch() {
   const watchRef = useRef<Group>(null);
   const rotorRef = useRef<Mesh>(null);
   const layerRefs = useRef(new Map<LayerName, Group>());
-  const strapRef = useRef<StandardMesh>(null);
+  const strapRef = useRef<Group>(null);
+
+  const grain = useTexture(LEATHER_GRAIN_URL, (texture) => {
+    texture.wrapS = texture.wrapT = RepeatWrapping;
+  });
+  const leather = useMemo(
+    () => createLeather(nodes.strap.material, grain),
+    [nodes, grain],
+  );
 
   useFrame(() => {
     const { view, drag, rotor } = stage;
@@ -78,19 +88,18 @@ export function Watch() {
 
     if (strapRef.current) {
       strapRef.current.visible = view.strapOpacity > 0;
-      strapRef.current.material.opacity = view.strapOpacity;
+      for (const { material } of strapRef.current.children as StandardMesh[]) {
+        material.opacity = view.strapOpacity;
+      }
     }
   });
 
   return (
     <group ref={watchRef} scale={WATCH_SCALE}>
-      <mesh
-        ref={strapRef}
-        geometry={nodes.strap.geometry}
-        material={nodes.strap.material}
-        material-transparent
-        material-onBeforeCompile={tintLeather}
-      />
+      <group ref={strapRef}>
+        <mesh geometry={nodes.strap.geometry} material={leather} />
+        <mesh geometry={nodes.stitching.geometry} material={threadMaterial} />
+      </group>
       {LAYER_NAMES.map((name) => (
         <group
           key={name}

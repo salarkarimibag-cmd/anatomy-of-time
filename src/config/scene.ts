@@ -1,4 +1,6 @@
 export const WATCH_MODEL_URL = "/models/watch.glb";
+/** Relief of the strap, drawn by scripts/leather-grain.mjs. */
+export const LEATHER_GRAIN_URL = "/textures/leather-grain.jpg";
 
 /** The model is in metres, so a real watch is only about 0.08 units tall. */
 export const WATCH_SCALE = 40;
@@ -162,13 +164,13 @@ export const SHOTS = {
 
 export type ShotName = keyof typeof SHOTS;
 
-/** Leather colours for the last scene. The first is the model's own. */
+/** Leather and thread colours for the last scene. The first leather is the model's own. */
 export const STRAP_COLORS = [
-  { name: "burgundy", hex: "#5e3234" },
-  { name: "black", hex: "#23201f" },
-  { name: "navy", hex: "#22324f" },
-  { name: "forest", hex: "#2b4031" },
-  { name: "cognac", hex: "#8f5630" },
+  { name: "burgundy", hex: "#5e3234", thread: "#a5866c" },
+  { name: "black", hex: "#23201f", thread: "#8a8178" },
+  { name: "navy", hex: "#22324f", thread: "#b3a994" },
+  { name: "forest", hex: "#2b4031", thread: "#b59c6c" },
+  { name: "cognac", hex: "#8f5630", thread: "#e0cba6" },
 ] as const;
 
 export type StrapColorName = (typeof STRAP_COLORS)[number]["name"];

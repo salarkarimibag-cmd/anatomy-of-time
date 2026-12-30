@@ -66,6 +66,9 @@ const FRONT_BRIDGE_BACK = 0.00115;
 const MAINPLATE_DEPTH = -0.001;
 const BACK_BRIDGE_FRONT = -0.00635;
 
+/** Every stitch of the strap is a copy of one of two shapes, with this many triangles. */
+const STITCH_TRIANGLES = new Set([192, 880]);
+
 /** Radius of each hand's round hub, used to find its pivot. */
 const HUB_RADIUS = {
   secondHand: 0.000701,
@@ -163,12 +166,15 @@ function getBounds(positions, indices) {
   return { min, max };
 }
 
-function choosePart(pieceIndex, { min, max }) {
+function choosePart(pieceIndex, indices) {
   const listedPart = partByPiece.get(pieceIndex);
   if (listedPart) return listedPart;
 
+  const { min, max } = getBounds(bodySource.positions, indices);
   const radius = Math.hypot((min[0] + max[0]) / 2, (min[1] + max[1]) / 2);
-  if (radius > MOVEMENT_RADIUS || min[2] < MOVEMENT_BACK) return "strap";
+  if (radius > MOVEMENT_RADIUS || min[2] < MOVEMENT_BACK) {
+    return STITCH_TRIANGLES.has(indices.length / 3) ? "stitching" : "strap";
+  }
   if (min[2] > FRONT_BRIDGE_BACK) return "frontBridge";
   if (min[2] > MAINPLATE_DEPTH) return "frontGears";
   return max[2] > BACK_BRIDGE_FRONT ? "backGears" : "backBridge";
@@ -296,7 +302,7 @@ const pieces = findPieces(
 );
 const indicesByPart = new Map();
 pieces.forEach((indices, pieceIndex) => {
-  const part = choosePart(pieceIndex, getBounds(bodySource.positions, indices));
+  const part = choosePart(pieceIndex, indices);
   indicesByPart.set(part, [...(indicesByPart.get(part) ?? []), ...indices]);
 });
 
