@@ -6,6 +6,7 @@ import { useFrame, useLoader, useThree } from "@react-three/fiber";
 import {
   RepeatWrapping,
   Texture,
+  Vector3,
   type BufferGeometry,
   type Group,
   type Mesh,
@@ -61,6 +62,14 @@ const TOUCHING_PARTS = LAYER_NAMES.flatMap(
   (name): readonly LayerPart[] => WATCH_LAYERS[name].parts,
 ).filter((part) => !PART_MATERIALS[part]);
 
+/** The glass keeps its place in the order: it is drawn after all solid parts. */
+const SOLID_LAYERS = LAYER_NAMES.filter((name) => {
+  const parts: readonly LayerPart[] = WATCH_LAYERS[name].parts;
+  return parts.every((part) => !PART_MATERIALS[part]);
+});
+
+const cameraInWatch = new Vector3();
+
 /** Gives every metal part its finish. */
 function finishParts(nodes: WatchNodes): WatchNodes {
   const finished = { ...nodes };
@@ -107,7 +116,7 @@ export function Watch() {
     [nodes, grain, engraving],
   );
 
-  useFrame(() => {
+  useFrame(({ camera }) => {
     const { view, drag, lean, rotor, spin } = stage;
 
     if (turnRef.current) {
@@ -138,6 +147,21 @@ export function Watch() {
 
     layerRefs.current.forEach((layer, name) => {
       layer.position.z = stage.layers[name];
+    });
+
+    // Nearest layer first, so the graphics card can skip the metal hidden behind
+    // it. The layers share one origin, so three.js cannot tell which is nearer.
+    cameraInWatch
+      .copy(camera.position)
+      .applyMatrix4(contactUniforms.sceneToWatch.value);
+    const isSeenFromBehind = cameraInWatch.z < 0;
+    SOLID_LAYERS.forEach((name, index) => {
+      const layer = layerRefs.current.get(name);
+      if (!layer) return;
+      // From 1 up, because the wall behind the watch is drawn at 0.
+      layer.renderOrder = isSeenFromBehind
+        ? SOLID_LAYERS.length - index
+        : index + 1;
     });
 
     if (strapRef.current) {
