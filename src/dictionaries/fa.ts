@@ -31,6 +31,11 @@ export const fa: Dictionary = {
   },
   turn: { label: "چرخاندن ساعت", unit: "درجه" },
   languages: "زبان",
+  notFound: {
+    title: "گم‌شده در زمان",
+    text: "صفحه‌ای با این نشانی وجود ندارد.",
+    home: "بازگشت به ساعت",
+  },
   loading: {
     label: "در حال بارگذاری ساعت",
     failed: "ساعت بارگذاری نشد.",

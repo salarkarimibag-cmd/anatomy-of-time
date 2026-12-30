@@ -5,6 +5,7 @@ import { addAfterEffect, useFrame } from "@react-three/fiber";
 import { PerspectiveCamera } from "three";
 import type { Direction } from "@/config/locales";
 import { reportReady } from "@/lib/loadState";
+import { FULL_SIZE_ASPECT } from "@/config/scene";
 import { stage } from "@/lib/stage";
 import { playIntro } from "@/lib/storyAnimation";
 
@@ -34,11 +35,12 @@ export function StageDirector({ direction }: { direction: Direction }) {
     camera.position.set(view.cameraX, view.cameraY, view.cameraZ);
     camera.lookAt(0, 0, view.targetZ);
     if (camera instanceof PerspectiveCamera) {
+      camera.zoom = Math.min(size.width / size.height / FULL_SIZE_ASPECT, 1);
       // Slides the picture sideways without changing the perspective.
       camera.setViewOffset(
         size.width,
         size.height,
-        -view.shift * side * size.width,
+        -(view.shift * side + view.offset) * size.width,
         0,
         size.width,
         size.height,

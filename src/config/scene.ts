@@ -9,6 +9,8 @@ export const WATCH_SCALE = 40;
 export const SECOND_HAND_STEPS = 6;
 
 export const CAMERA_FOV = 35;
+/** In windows narrower than this (width / height) the watch gets smaller. */
+export const FULL_SIZE_ASPECT = 2;
 
 export const BACKGROUND_COLOR = "#080706";
 
@@ -103,6 +105,11 @@ export type Shot = {
   targetZ: number;
   /** Moves the picture away from the text, as a share of the screen width. */
   shift: number;
+  /**
+   * Moves the picture to the right in every language, as a share of the screen
+   * width. The open watch reaches further to one side of its centre.
+   */
+  offset: number;
   /** Turns the watch around its vertical axis, in radians. */
   turn: number;
   /** Turns the studio lights around the watch, in radians. */
@@ -119,6 +126,7 @@ const HERO: Shot = {
   cameraZ: 5.4,
   targetZ: 0,
   shift: 0.18,
+  offset: 0,
   turn: 0,
   lightAngle: 0,
   brightness: 1,
@@ -133,6 +141,7 @@ const EXPLODED: Shot = {
   cameraZ: 5,
   targetZ: -0.1,
   shift: 0.15,
+  offset: 0.04,
   lightAngle: 0.6,
   strapOpacity: 0,
 };

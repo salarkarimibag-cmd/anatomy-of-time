@@ -31,6 +31,11 @@ export const en: Dictionary = {
   },
   turn: { label: "Turn the watch", unit: "degrees" },
   languages: "Language",
+  notFound: {
+    title: "Lost in time",
+    text: "There is no page at this address.",
+    home: "Back to the watch",
+  },
   loading: {
     label: "Loading the watch",
     failed: "The watch could not be loaded.",

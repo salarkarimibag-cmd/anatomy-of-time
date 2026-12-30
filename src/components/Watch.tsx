@@ -26,13 +26,21 @@ import {
 import { reportProgress } from "@/lib/loadState";
 import { createFinish } from "@/lib/metalFinish";
 import { stage } from "@/lib/stage";
-import { createLeather, threadMaterial } from "@/lib/strapLeather";
+import {
+  createLeather,
+  strapDepthMaterial,
+  threadMaterial,
+} from "@/lib/strapLeather";
 import { Gear } from "./Gear";
 import { PART_MATERIALS } from "./partMaterials";
 import { WatchHands } from "./WatchHands";
 
 /** Keeps textures sharp on surfaces seen at an angle. three.js defaults to 1. */
 Texture.DEFAULT_ANISOTROPY = 8;
+
+/** While it fades, the strap is drawn after its own depth, and both after the glass. */
+const STRAP_DEPTH_ORDER = 1;
+const STRAP_ORDER = 2;
 
 type LayerPart = (typeof WATCH_LAYERS)[LayerName]["parts"][number];
 type HandName = "hourHand" | "minuteHand" | "secondHand";
@@ -67,6 +75,7 @@ export function Watch() {
   const rotorRef = useRef<Mesh>(null);
   const layerRefs = useRef(new Map<LayerName, Group>());
   const strapRef = useRef<Group>(null);
+  const strapDepthRef = useRef<Group>(null);
 
   const grain = useTexture(LEATHER_GRAIN_URL, (texture) => {
     texture.wrapS = texture.wrapT = RepeatWrapping;
@@ -98,13 +107,35 @@ export function Watch() {
         material.opacity = view.strapOpacity;
       }
     }
+    if (strapDepthRef.current) {
+      strapDepthRef.current.visible =
+        view.strapOpacity > 0 && view.strapOpacity < 1;
+    }
   });
 
   return (
     <group ref={watchRef} scale={WATCH_SCALE}>
+      <group ref={strapDepthRef}>
+        {[nodes.strap, nodes.stitching].map(({ name, geometry }) => (
+          <mesh
+            key={name}
+            geometry={geometry}
+            material={strapDepthMaterial}
+            renderOrder={STRAP_DEPTH_ORDER}
+          />
+        ))}
+      </group>
       <group ref={strapRef}>
-        <mesh geometry={nodes.strap.geometry} material={leather} />
-        <mesh geometry={nodes.stitching.geometry} material={threadMaterial} />
+        <mesh
+          geometry={nodes.strap.geometry}
+          material={leather}
+          renderOrder={STRAP_ORDER}
+        />
+        <mesh
+          geometry={nodes.stitching.geometry}
+          material={threadMaterial}
+          renderOrder={STRAP_ORDER}
+        />
       </group>
       {LAYER_NAMES.map((name) => (
         <group

@@ -3,6 +3,7 @@ import { invalidate } from "@react-three/fiber";
 import {
   Color,
   FrontSide,
+  MeshBasicMaterial,
   MeshStandardMaterial,
   type Texture,
   type WebGLProgramParametersWithUniforms,
@@ -18,6 +19,19 @@ export const threadMaterial = new MeshStandardMaterial({
   color: STRAP_COLORS[0].thread,
   roughness: 0.75,
   transparent: true,
+});
+
+/**
+ * Draws nothing, but marks how near the strap is. Drawn first while the strap
+ * fades, it keeps the far side from showing through the near side.
+ */
+export const strapDepthMaterial = new MeshBasicMaterial({
+  colorWrite: false,
+  transparent: true,
+  // A hair further away, so the strap itself still passes the depth test.
+  polygonOffset: true,
+  polygonOffsetFactor: 1,
+  polygonOffsetUnits: 1,
 });
 
 const LEATHER_PARS = /* glsl */ `
