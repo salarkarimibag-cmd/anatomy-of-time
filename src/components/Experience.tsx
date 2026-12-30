@@ -6,7 +6,11 @@ import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { LOCALES, type Locale } from "@/config/locales";
-import { LEATHER_GRAIN_URL, WATCH_MODEL_URL } from "@/config/scene";
+import {
+  BUCKLE_ENGRAVING_URL,
+  LEATHER_GRAIN_URL,
+  WATCH_MODEL_URL,
+} from "@/config/scene";
 import type { Dictionary } from "@/dictionaries/types";
 import { startLiveliness } from "@/lib/liveliness";
 import {
@@ -37,9 +41,10 @@ export function Experience({
   loadingWords,
   children,
 }: ExperienceProps) {
-  // Puts both files in the page's head, so they start before the JavaScript.
+  // Puts these files in the page's head, so they start before the JavaScript.
   preload(WATCH_MODEL_URL, { as: "fetch", crossOrigin: "anonymous" });
   preload(LEATHER_GRAIN_URL, { as: "image", crossOrigin: "anonymous" });
+  preload(BUCKLE_ENGRAVING_URL, { as: "image", crossOrigin: "anonymous" });
 
   const canvasRef = useRef<HTMLDivElement>(null);
   const storyRef = useRef<HTMLDivElement>(null);

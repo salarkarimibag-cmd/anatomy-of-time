@@ -10,6 +10,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "model:split": "node scripts/split-watch.mjs",
     "model:leather": "node scripts/leather-grain.mjs",
+    "model:engraving": "node scripts/buckle-engraving.mjs",
     "social:images": "node scripts/social-images.mjs"
   },
   "dependencies": {

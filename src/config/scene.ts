@@ -1,6 +1,8 @@
 export const WATCH_MODEL_URL = "/models/watch.glb";
 /** Relief of the strap, drawn by scripts/leather-grain.mjs. */
 export const LEATHER_GRAIN_URL = "/textures/leather-grain.jpg";
+/** Letters on the buckle, drawn by scripts/buckle-engraving.mjs. */
+export const BUCKLE_ENGRAVING_URL = "/textures/buckle-engraving.png";
 
 /** The model is in metres, so a real watch is only about 0.08 units tall. */
 export const WATCH_SCALE = 40;
@@ -141,7 +143,7 @@ const HERO: Shot = {
   lift: 0,
   zoom: 1,
   turn: 0,
-  lightAngle: 0,
+  lightAngle: 0.4,
   brightness: 1,
   strapOpacity: 1,
   dragAmount: 0,
@@ -167,7 +169,7 @@ const LANDSCAPE = {
     cameraY: -0.5,
     cameraZ: 2.7,
     shift: 0.2,
-    lightAngle: 0.15,
+    lightAngle: 0.05,
   },
   exploded: EXPLODED,
   /** The open watch again, now seen from behind. */
@@ -178,7 +180,7 @@ const LANDSCAPE = {
     cameraY: 0.4,
     cameraZ: 3.8,
     turn: Math.PI,
-    lightAngle: -0.5,
+    lightAngle: -0.35,
     strapOpacity: 0,
   },
   final: { ...HERO, turn: Math.PI * 2, dragAmount: 1 },
@@ -211,7 +213,8 @@ export const SHOTS = { landscape: LANDSCAPE, portrait: PORTRAIT };
 export type Orientation = keyof typeof SHOTS;
 
 /**
- * Straps for the last scene; the first leather is the model's own. The wall
+ * Straps for the last scene; the first leather is the model's own. The
+ * `thread` is a darker shade of its leather, like on the real watch. The wall
  * behind the watch takes the strap's colour: `wall` is its dark edge, `glow`
  * the light behind the watch and `mark` the minute track drawn on it.
  */
@@ -219,7 +222,7 @@ export const STRAP_COLORS = [
   {
     name: "burgundy",
     hex: "#5e3234",
-    thread: "#a5866c",
+    thread: "#2e1517",
     wall: "#14090a",
     glow: "#4a1f24",
     mark: "#b98a7d",
@@ -227,7 +230,7 @@ export const STRAP_COLORS = [
   {
     name: "black",
     hex: "#23201f",
-    thread: "#8a8178",
+    thread: "#100e0d",
     wall: "#080808",
     glow: "#2e2c2b",
     mark: "#9a948c",
@@ -235,7 +238,7 @@ export const STRAP_COLORS = [
   {
     name: "navy",
     hex: "#22324f",
-    thread: "#b3a994",
+    thread: "#0f1829",
     wall: "#080e1a",
     glow: "#1d3560",
     mark: "#8d9cbb",
@@ -243,7 +246,7 @@ export const STRAP_COLORS = [
   {
     name: "forest",
     hex: "#2b4031",
-    thread: "#b59c6c",
+    thread: "#131f17",
     wall: "#08110b",
     glow: "#1f4430",
     mark: "#8fa585",
@@ -251,7 +254,7 @@ export const STRAP_COLORS = [
   {
     name: "cognac",
     hex: "#8f5630",
-    thread: "#e0cba6",
+    thread: "#4a2814",
     wall: "#150c06",
     glow: "#5c3418",
     mark: "#c79a6b",

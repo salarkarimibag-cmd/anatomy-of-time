@@ -4,6 +4,12 @@ import {
   type WebGLProgramParametersWithUniforms,
 } from "three";
 import type { Finish } from "@/config/finishes";
+import {
+  CONTACT_FRAGMENT_PARS,
+  CONTACT_VERTEX,
+  CONTACT_VERTEX_PARS,
+  contactUniforms,
+} from "./contactShadows";
 
 /** Position on the part in millimetres, and its axes as the camera sees them. */
 const VERTEX_VARYINGS = /* glsl */ `
@@ -35,6 +41,8 @@ const FRAGMENT_PARS = /* glsl */ `
   const vec3 STEEL = vec3(0.67, 0.655, 0.635);
   const vec3 GOLD = vec3(0.92, 0.62, 0.25);
   const vec3 RUBY = vec3(0.2, 0.002, 0.02);
+  const vec3 RUBY_EDGE = vec3(0.45, 0.012, 0.07);
+  const vec3 PAINT = vec3(0.72, 0.68, 0.58);
 
   // A ramp from -0.5 to 0.5 that repeats, with its jump softened to one pixel.
   float ramp(float x) {
@@ -86,6 +94,51 @@ const METAL_COLOR = /* glsl */ `
   diffuseColor.rgb = diffuse * mix(metal, RUBY, isRuby);
 `;
 
+/**
+ * Watch rubies are rings: a polished axle turns in the hole, and a metal
+ * collar holds the stone. Light gathers near the stone's rim.
+ */
+const drawJewels = (jewels: NonNullable<Finish["jewels"]>) => /* glsl */ `
+  isRuby = 0.0;
+  vec2 fromJewel = vec2(0.0);
+  ${jewels
+    .map(
+      ({ x, y, radius }) => `{
+        vec2 place = (vPart.xy - vec2(${x.toFixed(2)}, ${y.toFixed(2)})) / ${radius.toFixed(2)};
+        float reach = length(place);
+        if (reach < 1.4) {
+          float blur = fwidth(reach);
+          float stone = 1.0 - smoothstep(1.0 - blur, 1.0 + blur, reach);
+          float hole = 1.0 - smoothstep(0.26 - blur, 0.26 + blur, reach);
+          float gap = smoothstep(0.26, 0.3, reach) * (1.0 - smoothstep(0.32, 0.42, reach));
+          isRuby = stone * (1.0 - hole);
+          vec3 ruby = mix(RUBY, RUBY_EDGE, smoothstep(0.35, 0.95, reach));
+          diffuseColor.rgb = mix(STEEL, ruby * (1.0 - 0.8 * gap), isRuby);
+          fromJewel = place * step(0.26, reach);
+        }
+      }`,
+    )
+    .join("\n")}
+`;
+
+/** The stone is rounded and the collar around it slopes down towards it. */
+const JEWEL_RELIEF = /* glsl */ `
+  normal = normalize(
+    normal
+      + (vPartX * fromJewel.x + vPartY * fromJewel.y) * mix(-0.35, 0.45, isRuby)
+  );
+`;
+
+/** The minute ring is printed on paint, which is matt and not metal. */
+const paintInside = (radius: number) => /* glsl */ `
+  float isPaint = 1.0 - smoothstep(-0.05, 0.05, length(vPart.xy) - ${radius.toFixed(2)});
+  diffuseColor.rgb = mix(diffuseColor.rgb, PAINT, isPaint);
+`;
+const PAINT_SURFACE = /* glsl */ `
+  metalnessFactor *= 1.0 - isPaint;
+  roughnessFactor = mix(roughnessFactor, 0.55, isPaint);
+`;
+
 const LETTERING = /* glsl */ `
   diffuseColor.rgb *= mix(0.04, 1.0, smoothstep(0.08, 0.3, brightest));
 `;
@@ -126,13 +179,17 @@ const NEAR_LAMPS = /* glsl */ `
 const BRUSH_PLACES = {
   straight: "vec2(dot(vPart.xy, vec2(-0.34, 0.94)), dot(vPart.xy, vec2(0.94, 0.34)))",
   round: "vec2(length(vPart.xy), abs(atan(vPart.y, vPart.x)) * 6.0)",
+  lengthwise: "vPart.xy",
 };
 
 /** The lines catch the light, so they show as lighter and darker metal. */
-const brushedMetal = (place: string) => /* glsl */ `
-  float brushed = brushLines(${place}) * getFlatness();
+const brushedMetal = (place: string, coverage = "getFlatness()") => /* glsl */ `
+  float brushed = brushLines(${place}) * ${coverage};
   diffuseColor.rgb *= 1.0 + brushed * 0.32;
 `;
+
+/** Coverage for sloping faces, which getFlatness would leave out. */
+const FACING_OUT = "smoothstep(0.3, 0.6, abs(normalize(vPartNormal).z))";
 
 /** Tilts the surface or sets the direction of its fine scratches. */
 const PATTERNS = {
@@ -155,6 +212,20 @@ const PATTERNS = {
     scratches: /* glsl */ `
       vec3 scratch = toView(vec2(-vPart.y, vPart.x) + 0.0001);
     `,
+  },
+  case: {
+    // The lugs begin where the round part of the case ends.
+    brush: brushedMetal(
+      `mix(${BRUSH_PLACES.round}, ${BRUSH_PLACES.lengthwise}, step(21.5, length(vPart.xy)))`,
+      FACING_OUT,
+    ),
+    normal: "",
+    scratches: "",
+  },
+  bezel: {
+    brush: brushedMetal(BRUSH_PLACES.round, FACING_OUT),
+    normal: "",
+    scratches: "",
   },
   domed: {
     brush: "",
@@ -213,6 +284,13 @@ const SHADED_REFLECTIONS = /* glsl */ `
   #endif
 `;
 
+/** Darkens joints, holes and the parts deep inside them. */
+const CONTACT_SHADOWS = /* glsl */ `
+  float openness = getOpenness();
+  reflectedLight.indirectSpecular *= openness;
+  reflectedLight.indirectDiffuse *= openness;
+`;
+
 /**
  * A flat face that mirrors a lamp would turn plain white. Above the knee,
  * brightness grows ever more slowly, so the pattern stays visible.
@@ -229,16 +307,17 @@ const SOFT_HIGHLIGHTS = /* glsl */ `
 
 function applyFinish(
   shader: WebGLProgramParametersWithUniforms,
-  { pattern, color, axis = "z" }: Finish,
+  { pattern, color, axis = "z", jewels, paintedRadius }: Finish,
 ) {
   const { brush, normal, scratches } = pattern
     ? PATTERNS[pattern]
     : { brush: "", normal: "", scratches: "" };
   const isMetal = color === "metals" || color === "engraved";
 
+  Object.assign(shader.uniforms, contactUniforms);
   shader.vertexShader = shader.vertexShader
-    .replace("#include <common>", `#include <common>\n${VERTEX_VARYINGS}`)
-    .replace("#include <begin_vertex>", `#include <begin_vertex>\n${VERTEX_MAIN[axis]}`);
+    .replace("#include <common>", `#include <common>\n${VERTEX_VARYINGS}${CONTACT_VERTEX_PARS}`)
+    .replace("#include <begin_vertex>", `#include <begin_vertex>\n${VERTEX_MAIN[axis]}${CONTACT_VERTEX}`);
 
   const after = (chunk: string, code: string) => {
     shader.fragmentShader = shader.fragmentShader.replace(
@@ -246,14 +325,22 @@ function applyFinish(
       `#include <${chunk}>\n${code}`,
     );
   };
-  after("common", FRAGMENT_PARS);
+  after("common", FRAGMENT_PARS + CONTACT_FRAGMENT_PARS);
   if (isMetal) after("map_fragment", METAL_COLOR);
-  // Runs before the code below adds to the same place, so it ends up last.
-  if (brush) after("color_fragment", brush);
+  // Code added to the same place later runs earlier.
   if (color === "engraved") after("color_fragment", LETTERING);
+  if (paintedRadius) {
+    after("color_fragment", paintInside(paintedRadius));
+    after("metalnessmap_fragment", PAINT_SURFACE);
+  }
+  if (jewels) after("color_fragment", drawJewels(jewels));
+  if (brush) after("color_fragment", brush);
   if (isMetal) after("metalnessmap_fragment", RUBY_SURFACE);
   if (color === "etched") after("roughnessmap_fragment", ETCHED_LETTERS);
-  after("normal_fragment_maps", NEAR_LAMPS + normal);
+  after(
+    "normal_fragment_maps",
+    NEAR_LAMPS + normal + (jewels ? JEWEL_RELIEF : ""),
+  );
   if (scratches) {
     after(
       "lights_physical_fragment",
@@ -263,7 +350,7 @@ function applyFinish(
       material.anisotropyT = normalize(cross(scratch, normal));`,
     );
   }
-  after("lights_fragment_end", SOFT_HIGHLIGHTS + SHADED_REFLECTIONS);
+  after("lights_fragment_end", SOFT_HIGHLIGHTS + SHADED_REFLECTIONS + CONTACT_SHADOWS);
 }
 
 /** Builds a part's material from the model's own one and a finish. */
@@ -283,7 +370,7 @@ export function createFinish(source: MeshStandardMaterial, finish: Finish) {
     side: source.side,
   });
   material.onBeforeCompile = (shader) => applyFinish(shader, finish);
-  material.customProgramCacheKey = () => 
-    `${finish.pattern}-${finish.color}-${finish.axis}`;
+  // The jewels and the paint are written into the code of the shader.
+  material.customProgramCacheKey = () => JSON.stringify(finish);
   return material;
 }

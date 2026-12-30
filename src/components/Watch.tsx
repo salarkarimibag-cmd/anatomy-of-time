@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo, useRef } from "react";
+import { useLayoutEffect, useMemo, useRef } from "react";
 import { useTexture } from "@react-three/drei";
-import { useFrame, useLoader } from "@react-three/fiber";
+import { useFrame, useLoader, useThree } from "@react-three/fiber";
 import {
   RepeatWrapping,
   Texture,
@@ -15,6 +15,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { PART_FINISHES, WHEEL_FINISH } from "@/config/finishes";
 import {
+  BUCKLE_ENGRAVING_URL,
   GEAR_MOTIONS,
   LAYER_NAMES,
   LEATHER_GRAIN_URL,
@@ -24,6 +25,7 @@ import {
   WATCH_SCALE,
   type LayerName,
 } from "@/config/scene";
+import { contactUniforms, measureSurroundings } from "@/lib/contactShadows";
 import { reportProgress } from "@/lib/loadState";
 import { createFinish } from "@/lib/metalFinish";
 import { stage } from "@/lib/stage";
@@ -43,6 +45,9 @@ Texture.DEFAULT_ANISOTROPY = 8;
 const STRAP_DEPTH_ORDER = 1;
 const STRAP_ORDER = 2;
 
+/** The parts stop touching once the glass has moved this share of its way. */
+const CONTACT_ENDS = 0.3;
+
 /** Middle of the strap's loop, once the watch is scaled up. */
 const LOOP_CENTER_Z = STRAP_LOOP_CENTER_Z * WATCH_SCALE;
 
@@ -50,6 +55,11 @@ type LayerPart = (typeof WATCH_LAYERS)[LayerName]["parts"][number];
 type HandName = "hourHand" | "minuteHand" | "secondHand";
 type StandardMesh = Mesh<BufferGeometry, MeshStandardMaterial>;
 type WatchNodes = Record<LayerPart | HandName | "strap" | "stitching", StandardMesh>;
+
+/** Everything but the glass, which casts no shadow, and the hands, which move. */
+const TOUCHING_PARTS = LAYER_NAMES.flatMap(
+  (name): readonly LayerPart[] => WATCH_LAYERS[name].parts,
+).filter((part) => !PART_MATERIALS[part]);
 
 /** Gives every metal part its finish. */
 function finishParts(nodes: WatchNodes): WatchNodes {
@@ -82,12 +92,19 @@ export function Watch() {
   const strapRef = useRef<Group>(null);
   const strapDepthRef = useRef<Group>(null);
 
+  const gl = useThree((state) => state.gl);
+  useLayoutEffect(
+    () => measureSurroundings(gl, TOUCHING_PARTS.map((part) => nodes[part])),
+    [gl, nodes],
+  );
+
   const grain = useTexture(LEATHER_GRAIN_URL, (texture) => {
     texture.wrapS = texture.wrapT = RepeatWrapping;
   });
+  const engraving = useTexture(BUCKLE_ENGRAVING_URL);
   const leather = useMemo(
-    () => createLeather(nodes.strap.material, grain),
-    [nodes, grain],
+    () => createLeather(nodes.strap.material, grain, engraving),
+    [nodes, grain, engraving],
   );
 
   useFrame(() => {
@@ -108,7 +125,15 @@ export function Watch() {
       // sight keeps the watch in the middle of the picture.
       position.x += (position.z * view.cameraX) / view.cameraZ;
     }
-    watchRef.current?.rotation.set(lean.pitch, view.turn + lean.yaw, 0);
+    if (watchRef.current) {
+      watchRef.current.rotation.set(lean.pitch, view.turn + lean.yaw, 0);
+      watchRef.current.updateWorldMatrix(true, false);
+      contactUniforms.sceneToWatch.value
+        .copy(watchRef.current.matrixWorld)
+        .invert();
+    }
+    const opened = stage.layers.crystal / WATCH_LAYERS.crystal.explodedZ;
+    contactUniforms.contact.value = Math.max(1 - opened / CONTACT_ENDS, 0);
     rotorRef.current?.rotation.set(0, 0, rotor.angle);
 
     layerRefs.current.forEach((layer, name) => {
