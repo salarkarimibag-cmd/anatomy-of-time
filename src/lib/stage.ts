@@ -16,6 +16,10 @@ export const stage = {
   rotor: { angle: 0 },
   /** How far the visitor has turned the watch by hand, in radians. */
   drag: { yaw: 0, pitch: 0 },
+  /** How far the watch leans towards the mouse or finger, in radians. */
+  lean: { yaw: 0, pitch: 0 },
+  /** The slow glide of the studio light, in radians. */
+  drift: { angle: 0 },
   /** The turn that shows a new strap, in radians. */
   spin: { angle: 0 },
   /** How far the marks on the wall have turned, in radians. */

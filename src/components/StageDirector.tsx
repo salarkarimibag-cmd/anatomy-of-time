@@ -30,7 +30,7 @@ export function StageDirector({ direction }: { direction: Direction }) {
   }, []);
 
   useFrame(({ camera, scene, size }) => {
-    const { view, intro } = stage;
+    const { view, intro, drift } = stage;
 
     camera.position.set(view.cameraX, view.cameraY, view.cameraZ);
     camera.lookAt(0, 0, view.targetZ);
@@ -51,7 +51,8 @@ export function StageDirector({ direction }: { direction: Direction }) {
     }
 
     scene.environmentIntensity = intro.brightness * view.brightness;
-    scene.environmentRotation.y = view.lightAngle + intro.lightOffset;
+    scene.environmentRotation.y =
+      view.lightAngle + intro.lightOffset + drift.angle;
   });
 
   return null;

@@ -8,6 +8,9 @@ export const WATCH_SCALE = 40;
 /** Small steps per second of the second hand, like a mechanical watch. */
 export const SECOND_HAND_STEPS = 6;
 
+/** Left alone for this long, the watch goes back to its own position. */
+export const IDLE_SECONDS = 2.5;
+
 export const CAMERA_FOV = 35;
 /** In windows narrower than this (width / height) the watch gets smaller. */
 export const FULL_SIZE_ASPECT = { landscape: 2, portrait: 0.6 };

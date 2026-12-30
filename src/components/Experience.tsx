@@ -8,6 +8,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { LOCALES, type Locale } from "@/config/locales";
 import { LEATHER_GRAIN_URL, WATCH_MODEL_URL } from "@/config/scene";
 import type { Dictionary } from "@/dictionaries/types";
+import { startLiveliness } from "@/lib/liveliness";
 import {
   createStills,
   createStoryTimeline,
@@ -53,7 +54,12 @@ export function Experience({
       const screen = `(orientation: ${orientation})`;
       media.add(`${screen} and (prefers-reduced-motion: no-preference)`, () => {
         createStoryTimeline(story, orientation);
-        return startSmoothScroll();
+        const stopSmoothScroll = startSmoothScroll();
+        const stopLiveliness = startLiveliness();
+        return () => {
+          stopSmoothScroll();
+          stopLiveliness();
+        };
       });
       media.add(`${screen} and (prefers-reduced-motion: reduce)`, () => {
         createStills(story, canvas, orientation);

@@ -44,7 +44,7 @@ const STRAP_DEPTH_ORDER = 1;
 const STRAP_ORDER = 2;
 
 /** Middle of the strap's loop, once the watch is scaled up. */
-const SPIN_CENTER_Z = STRAP_LOOP_CENTER_Z * WATCH_SCALE;
+const LOOP_CENTER_Z = STRAP_LOOP_CENTER_Z * WATCH_SCALE;
 
 type LayerPart = (typeof WATCH_LAYERS)[LayerName]["parts"][number];
 type HandName = "hourHand" | "minuteHand" | "secondHand";
@@ -75,8 +75,8 @@ export function Watch() {
     () => finishParts(gltf.nodes as unknown as WatchNodes),
     [gltf.nodes],
   );
+  const turnRef = useRef<Group>(null);
   const watchRef = useRef<Group>(null);
-  const spinRef = useRef<Group>(null);
   const rotorRef = useRef<Mesh>(null);
   const layerRefs = useRef(new Map<LayerName, Group>());
   const strapRef = useRef<Group>(null);
@@ -91,30 +91,24 @@ export function Watch() {
   );
 
   useFrame(() => {
-    const { view, drag, rotor, spin } = stage;
-    // How far the spin carries the dial away from the camera and back.
-    const spinDepth = (1 - Math.cos(spin.angle)) * SPIN_CENTER_Z;
+    const { view, drag, lean, rotor, spin } = stage;
 
-    if (watchRef.current) {
-      watchRef.current.rotation.set(
+    if (turnRef.current) {
+      const { rotation, position } = turnRef.current;
+      rotation.set(
         drag.pitch * view.dragAmount,
-        view.turn + drag.yaw * view.dragAmount,
+        spin.angle + drag.yaw * view.dragAmount,
         0,
       );
+      // Turns around the middle of the strap's loop. Around the dial, the strap
+      // would swing across the text and out of the picture.
+      position.set(0, 0, -LOOP_CENTER_Z).applyEuler(rotation);
+      position.z += LOOP_CENTER_Z;
       // The camera looks slightly from the side. Moving away along its line of
       // sight keeps the watch in the middle of the picture.
-      watchRef.current.position.x = (spinDepth * view.cameraX) / view.cameraZ;
+      position.x += (position.z * view.cameraX) / view.cameraZ;
     }
-    if (spinRef.current) {
-      // Turns around the middle of the strap's loop. Around the dial, the strap
-      // would swing out of the picture.
-      spinRef.current.rotation.y = spin.angle;
-      spinRef.current.position.set(
-        -Math.sin(spin.angle) * SPIN_CENTER_Z,
-        0,
-        spinDepth,
-      );
-    }
+    watchRef.current?.rotation.set(lean.pitch, view.turn + lean.yaw, 0);
     rotorRef.current?.rotation.set(0, 0, rotor.angle);
 
     layerRefs.current.forEach((layer, name) => {
@@ -134,8 +128,8 @@ export function Watch() {
   });
 
   return (
-    <group ref={watchRef}>
-      <group ref={spinRef} scale={WATCH_SCALE}>
+    <group ref={turnRef}>
+      <group ref={watchRef} scale={WATCH_SCALE}>
         <group ref={strapDepthRef}>
           {[nodes.strap, nodes.stitching].map(({ name, geometry }) => (
             <mesh
