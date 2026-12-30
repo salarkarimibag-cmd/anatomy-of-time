@@ -2,7 +2,7 @@
 
 import { STRAP_COLORS } from "@/config/scene";
 import type { Dictionary } from "@/dictionaries/types";
-import { setStrapColor } from "@/lib/strapLeather";
+import { changeStrap } from "@/lib/strapChange";
 
 export function StrapPicker({ words }: { words: Dictionary["strap"] }) {
   return (
@@ -19,7 +19,7 @@ export function StrapPicker({ words }: { words: Dictionary["strap"] }) {
               type="radio"
               name="strap"
               defaultChecked={index === 0}
-              onChange={() => setStrapColor(color)}
+              onChange={() => changeStrap(color)}
               className="peer sr-only"
             />
             <span

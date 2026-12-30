@@ -16,6 +16,8 @@ export const stage = {
   rotor: { angle: 0 },
   /** How far the visitor has turned the watch by hand, in radians. */
   drag: { yaw: 0, pitch: 0 },
+  /** The turn that shows a new strap, in radians. */
+  spin: { angle: 0 },
   /** Opening light sweep, played once when the model has loaded. */
   intro: { brightness: 0, lightOffset: -1.6 },
 };

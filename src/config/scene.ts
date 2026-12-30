@@ -212,4 +212,8 @@ export const STRAP_COLORS = [
   { name: "cognac", hex: "#8f5630", thread: "#e0cba6" },
 ] as const;
 
-export type StrapColorName = (typeof STRAP_COLORS)[number]["name"];
+export type StrapColor = (typeof STRAP_COLORS)[number];
+export type StrapColorName = StrapColor["name"];
+
+/** The closed strap is a loop behind the dial. This is its middle, in metres. */
+export const STRAP_LOOP_CENTER_Z = -0.035;

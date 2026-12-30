@@ -18,6 +18,7 @@ import {
   GEAR_MOTIONS,
   LAYER_NAMES,
   LEATHER_GRAIN_URL,
+  STRAP_LOOP_CENTER_Z,
   WATCH_LAYERS,
   WATCH_MODEL_URL,
   WATCH_SCALE,
@@ -41,6 +42,9 @@ Texture.DEFAULT_ANISOTROPY = 8;
 /** While it fades, the strap is drawn after its own depth, and both after the glass. */
 const STRAP_DEPTH_ORDER = 1;
 const STRAP_ORDER = 2;
+
+/** Middle of the strap's loop, once the watch is scaled up. */
+const SPIN_CENTER_Z = STRAP_LOOP_CENTER_Z * WATCH_SCALE;
 
 type LayerPart = (typeof WATCH_LAYERS)[LayerName]["parts"][number];
 type HandName = "hourHand" | "minuteHand" | "secondHand";
@@ -72,6 +76,7 @@ export function Watch() {
     [gltf.nodes],
   );
   const watchRef = useRef<Group>(null);
+  const spinRef = useRef<Group>(null);
   const rotorRef = useRef<Mesh>(null);
   const layerRefs = useRef(new Map<LayerName, Group>());
   const strapRef = useRef<Group>(null);
@@ -86,13 +91,28 @@ export function Watch() {
   );
 
   useFrame(() => {
-    const { view, drag, rotor } = stage;
+    const { view, drag, rotor, spin } = stage;
+    // How far the spin carries the dial away from the camera and back.
+    const spinDepth = (1 - Math.cos(spin.angle)) * SPIN_CENTER_Z;
 
     if (watchRef.current) {
       watchRef.current.rotation.set(
         drag.pitch * view.dragAmount,
         view.turn + drag.yaw * view.dragAmount,
         0,
+      );
+      // The camera looks slightly from the side. Moving away along its line of
+      // sight keeps the watch in the middle of the picture.
+      watchRef.current.position.x = (spinDepth * view.cameraX) / view.cameraZ;
+    }
+    if (spinRef.current) {
+      // Turns around the middle of the strap's loop. Around the dial, the strap
+      // would swing out of the picture.
+      spinRef.current.rotation.y = spin.angle;
+      spinRef.current.position.set(
+        -Math.sin(spin.angle) * SPIN_CENTER_Z,
+        0,
+        spinDepth,
       );
     }
     rotorRef.current?.rotation.set(0, 0, rotor.angle);
@@ -114,65 +134,67 @@ export function Watch() {
   });
 
   return (
-    <group ref={watchRef} scale={WATCH_SCALE}>
-      <group ref={strapDepthRef}>
-        {[nodes.strap, nodes.stitching].map(({ name, geometry }) => (
+    <group ref={watchRef}>
+      <group ref={spinRef} scale={WATCH_SCALE}>
+        <group ref={strapDepthRef}>
+          {[nodes.strap, nodes.stitching].map(({ name, geometry }) => (
+            <mesh
+              key={name}
+              geometry={geometry}
+              material={strapDepthMaterial}
+              renderOrder={STRAP_DEPTH_ORDER}
+            />
+          ))}
+        </group>
+        <group ref={strapRef}>
           <mesh
-            key={name}
-            geometry={geometry}
-            material={strapDepthMaterial}
-            renderOrder={STRAP_DEPTH_ORDER}
+            geometry={nodes.strap.geometry}
+            material={leather}
+            renderOrder={STRAP_ORDER}
           />
+          <mesh
+            geometry={nodes.stitching.geometry}
+            material={threadMaterial}
+            renderOrder={STRAP_ORDER}
+          />
+        </group>
+        {LAYER_NAMES.map((name) => (
+          <group
+            key={name}
+            ref={(layer) => {
+              if (layer) layerRefs.current.set(name, layer);
+              else layerRefs.current.delete(name);
+            }}
+          >
+            {WATCH_LAYERS[name].parts.map((part) => {
+              const motion = GEAR_MOTIONS[part];
+              if (motion !== undefined) {
+                return <Gear key={part} wheel={nodes[part]} motion={motion} />;
+              }
+              return (
+                <mesh
+                  key={part}
+                  castShadow={!PART_MATERIALS[part]}
+                  receiveShadow
+                  ref={part === "rotor" ? rotorRef : undefined}
+                  position={nodes[part].position}
+                  geometry={nodes[part].geometry}
+                  material={nodes[part].material}
+                >
+                  {PART_MATERIALS[part]}
+                </mesh>
+              );
+            })}
+            {name === "hands" && (
+              <WatchHands
+                hour={nodes.hourHand}
+                minute={nodes.minuteHand}
+                second={nodes.secondHand}
+              />
+            )}
+          </group>
         ))}
       </group>
-      <group ref={strapRef}>
-        <mesh
-          geometry={nodes.strap.geometry}
-          material={leather}
-          renderOrder={STRAP_ORDER}
-        />
-        <mesh
-          geometry={nodes.stitching.geometry}
-          material={threadMaterial}
-          renderOrder={STRAP_ORDER}
-        />
-      </group>
-      {LAYER_NAMES.map((name) => (
-        <group
-          key={name}
-          ref={(layer) => {
-            if (layer) layerRefs.current.set(name, layer);
-            else layerRefs.current.delete(name);
-          }}
-        >
-          {WATCH_LAYERS[name].parts.map((part) => {
-            const motion = GEAR_MOTIONS[part];
-            if (motion !== undefined) {
-              return <Gear key={part} wheel={nodes[part]} motion={motion} />;
-            }
-            return (
-              <mesh
-                key={part}
-                castShadow={!PART_MATERIALS[part]}
-                receiveShadow
-                ref={part === "rotor" ? rotorRef : undefined}
-                position={nodes[part].position}
-                geometry={nodes[part].geometry}
-                material={nodes[part].material}
-              >
-                {PART_MATERIALS[part]}
-              </mesh>
-            );
-          })}
-          {name === "hands" && (
-            <WatchHands
-              hour={nodes.hourHand}
-              minute={nodes.minuteHand}
-              second={nodes.secondHand}
-            />
-          )}
-        </group>
-      ))}
     </group>
   );
 }

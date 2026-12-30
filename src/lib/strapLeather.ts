@@ -8,9 +8,7 @@ import {
   type Texture,
   type WebGLProgramParametersWithUniforms,
 } from "three";
-import { STRAP_COLORS } from "@/config/scene";
-
-const FADE_SECONDS = 0.6;
+import { STRAP_COLORS, type StrapColor } from "@/config/scene";
 
 const leatherColor = { value: new Color(STRAP_COLORS[0].hex) };
 
@@ -93,14 +91,19 @@ export function createLeather(source: MeshStandardMaterial, grain: Texture) {
   return material;
 }
 
-export function setStrapColor({ hex, thread }: (typeof STRAP_COLORS)[number]) {
+export function fadeStrapColor(
+  { hex, thread }: StrapColor,
+  duration: number,
+  delay: number,
+) {
   const fade = (color: Color, target: string) => {
     const { r, g, b } = new Color(target);
     gsap.to(color, {
       r,
       g,
       b,
-      duration: FADE_SECONDS,
+      duration,
+      delay,
       overwrite: true,
       onUpdate: () => invalidate(),
     });
