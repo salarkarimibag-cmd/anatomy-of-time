@@ -149,11 +149,12 @@ const HERO: Shot = {
   dragAmount: 0,
 };
 
+/** From above and the side, the layers cross the screen from corner to corner. */
 const EXPLODED: Shot = {
   ...HERO,
-  cameraX: 6.4,
-  cameraY: 2.2,
-  cameraZ: 5,
+  cameraX: 4,
+  cameraY: 4.4,
+  cameraZ: 4.5,
   targetZ: -0.1,
   shift: 0.15,
   offset: 0.04,
@@ -172,8 +173,8 @@ const LANDSCAPE = {
     lightAngle: 0.05,
   },
   exploded: EXPLODED,
-  /** The open watch again, now seen from behind. */
-  backOpen: { ...EXPLODED, turn: Math.PI },
+  /** The open watch again from behind, where its wide caseback is in front. */
+  backOpen: { ...EXPLODED, zoom: 0.92, turn: Math.PI },
   back: {
     ...HERO,
     cameraX: 0.9,
@@ -196,6 +197,7 @@ const UPRIGHT_EXPLODED = {
   ...UPRIGHT,
   cameraX: 1.1,
   cameraY: 6.5,
+  cameraZ: 5,
   zoom: 0.7,
 };
 
