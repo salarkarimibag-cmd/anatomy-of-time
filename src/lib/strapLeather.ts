@@ -2,6 +2,7 @@ import gsap from "gsap";
 import { invalidate } from "@react-three/fiber";
 import {
   Color,
+  FrontSide,
   MeshStandardMaterial,
   type Texture,
   type WebGLProgramParametersWithUniforms,
@@ -57,6 +58,9 @@ const LEATHER_RELIEF = /* glsl */ `
 export function createLeather(source: MeshStandardMaterial, grain: Texture) {
   const material = source.clone();
   material.transparent = true;
+  // The strap is a closed solid, so its inside never shows. The model marks it
+  // as two-sided, and three.js draws two-sided transparent parts twice.
+  material.side = FrontSide;
   material.onBeforeCompile = (shader: WebGLProgramParametersWithUniforms) => {
     shader.uniforms.leatherColor = leatherColor;
     shader.uniforms.grainMap = { value: grain };
