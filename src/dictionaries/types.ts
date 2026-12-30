@@ -5,6 +5,7 @@ import type { SectionName } from "@/config/story";
 export type Dictionary = {
   metadata: { title: string; description: string; imageAlt: string };
   story: Record<SectionName, { title: string; text: string }>;
+  progress: string;
   strap: { label: string; colors: Record<StrapColorName, string> };
   turn: { label: string; unit: string };
   languages: string;

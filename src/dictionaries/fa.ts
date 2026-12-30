@@ -21,6 +21,7 @@ export const fa: Dictionary = {
       text: "یک بند انتخاب کن. ساعت را بکش تا بچرخد.",
     },
   },
+  progress: "صحنه‌ها",
   strap: {
     label: "رنگ بند",
     colors: {

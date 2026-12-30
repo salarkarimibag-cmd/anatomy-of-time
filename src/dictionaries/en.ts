@@ -21,6 +21,7 @@ export const en: Dictionary = {
       text: "Pick a strap. Drag the watch to turn it.",
     },
   },
+  progress: "Scenes",
   strap: {
     label: "Strap colour",
     colors: {

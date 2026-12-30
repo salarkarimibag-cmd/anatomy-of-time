@@ -17,6 +17,8 @@ import { stage } from "./stage";
 const MS_PER_SECOND = 1000;
 const INTRO_SECONDS = 2.8;
 const STILL_FADE_SECONDS = 0.5;
+/** Slow enough to watch what happens on the way to a linked scene. */
+const JUMP_SECONDS = 2;
 
 /** Timeline lengths below are in screens of scrolling, not in seconds. */
 const CAMERA_MOVE = 1;
@@ -45,9 +47,12 @@ function render() {
   invalidate();
 }
 
-/** Smooths the mouse wheel. Returns a function that turns it off. */
+/** Smooths the mouse wheel and links within the page. Returns a function that turns it off. */
 export function startSmoothScroll() {
-  const lenis = new Lenis({ autoRaf: false });
+  const lenis = new Lenis({
+    autoRaf: false,
+    anchors: { duration: JUMP_SECONDS },
+  });
   const updateLenis = (seconds: number) => lenis.raf(seconds * MS_PER_SECOND);
 
   lenis.on("scroll", ScrollTrigger.update);

@@ -4,13 +4,17 @@ import { StrapPicker } from "./StrapPicker";
 import { TurnArea } from "./TurnArea";
 
 export function Story({ dictionary }: { dictionary: Dictionary }) {
-  return STORY.map(({ shot, screens }, index) => {
+  return STORY.map(({ shot, screens, restsAt }, index) => {
     const Heading = index === 0 ? "h1" : "h2";
     const isFinal = shot === "final";
     const { title, text } = dictionary.story[shot];
 
     return (
-      <section key={shot} style={{ height: `${screens * 100}svh` }}>
+      <section
+        key={shot}
+        className="relative"
+        style={{ height: `${screens * 100}svh` }}
+      >
         <div className="sticky top-0 flex h-svh items-center portrait:items-end portrait:pb-16">
           <div
             data-story-text
@@ -24,6 +28,11 @@ export function Story({ dictionary }: { dictionary: Dictionary }) {
           </div>
           {isFinal && <TurnArea words={dictionary.turn} />}
         </div>
+        <span
+          id={shot}
+          className="absolute"
+          style={{ top: `${restsAt * 100}svh` }}
+        />
       </section>
     );
   });
