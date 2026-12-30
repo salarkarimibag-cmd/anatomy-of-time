@@ -16,8 +16,9 @@ export function Scene({ direction }: { direction: Direction }) {
       <Suspense fallback={null}>
         <Watch />
         <StudioLights />
-        <KeyLight />
         <StageDirector direction={direction} />
+        {/* After StageDirector: it follows the camera of the same frame. */}
+        <KeyLight />
       </Suspense>
     </Canvas>
   );

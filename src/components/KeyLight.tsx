@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import type { DirectionalLight } from "three";
 import { WATCH_LAYERS } from "@/config/scene";
@@ -12,7 +12,8 @@ const OFFSET = [-3.5, 4, 0] as const;
 const SHADOW_MAP_SIZE = 2048;
 /**
  * Drawing the shadows means drawing the watch a second time. Things move
- * slowly here, so doing it on every third frame looks the same.
+ * slowly here, so doing it on every third frame looks the same. With reduced
+ * motion a new picture may be a single frame, so every frame draws them.
  */
 const FRAMES_PER_SHADOW = 3;
 /** Half the width of the area with shadows, for the closed and the open watch. */
@@ -29,12 +30,16 @@ const BIAS_PER_AREA = 0.012;
 export function KeyLight() {
   const lightRef = useRef<DirectionalLight>(null);
   const frameRef = useRef(0);
+  const [reducedMotion] = useState(() =>
+    window.matchMedia("(prefers-reduced-motion: reduce)"),
+  );
 
   useFrame(({ camera }) => {
     const light = lightRef.current;
     if (!light) return;
     frameRef.current += 1;
-    if (frameRef.current % FRAMES_PER_SHADOW !== 0) return;
+    const isSkipped = frameRef.current % FRAMES_PER_SHADOW !== 0;
+    if (isSkipped && !reducedMotion.matches) return;
 
     light.position
       .set(OFFSET[0], OFFSET[1], DISTANCE)
