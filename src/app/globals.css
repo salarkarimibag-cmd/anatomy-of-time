@@ -12,6 +12,9 @@
   --breakpoint-xs: 22.75rem;
 }
 
+/* A phone on its side: so low that the watch reaches the top corners. */
+@custom-variant phone-sideways (@media (orientation: landscape) and (height < 32rem));
+
 /* `inline` reads the variables where a class is used, so one element can
    switch to another language's fonts. */
 @theme inline {

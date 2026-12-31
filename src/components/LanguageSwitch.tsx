@@ -4,8 +4,8 @@ import { LOCALE_NAMES, LOCALES, type Locale } from "@/config/locales";
 type LanguageSwitchProps = { current: Locale; label: string };
 
 /**
- * Always in reach. On an upright screen the watch can pass behind it, so the
- * letters turn dark over a light dial.
+ * Always in reach. On a phone the watch can pass behind it, so the letters
+ * turn dark over a light dial.
  *
  * These are plain links, not next/link: Next.js keeps the page you leave alive
  * in the background, and that would leave a second 3D scene running on the
@@ -15,7 +15,7 @@ export function LanguageSwitch({ current, label }: LanguageSwitchProps) {
   return (
     <nav
       aria-label={label}
-      className="fixed end-7.5 top-5 z-10 flex text-sm lg:end-17.5 portrait:mix-blend-difference"
+      className="fixed end-7.5 top-5 z-10 flex text-sm lg:end-17.5 portrait:mix-blend-difference phone-sideways:mix-blend-difference"
     >
       {LOCALE_NAMES.map((name) => (
         <a
