@@ -14,7 +14,15 @@ import sharp from "sharp";
 
 const OUTPUT_FOLDER = "public/textures";
 const OUTPUT = `${OUTPUT_FOLDER}/leather-grain.jpg`;
+/** The grain is drawn at this size. */
 const SIZE = 768;
+/**
+ * The saved tile is smaller, to download faster: on screen it never covers this
+ * many pixels. A border copied from the opposite side is resized along with it,
+ * so that the tile's edges still meet.
+ */
+const OUTPUT_SIZE = 512;
+const BORDER = 12;
 
 const SWATCH_OUTPUT = `${OUTPUT_FOLDER}/leather-swatch.jpg`;
 /** Large enough for a button on a phone with three pixels per CSS pixel. */
@@ -149,7 +157,27 @@ for (let y = 0; y < SIZE; y++) {
 }
 
 await mkdir(OUTPUT_FOLDER, { recursive: true });
-await sharp(pixels, { raw: { width: SIZE, height: SIZE, channels: 3 } })
+const { data: bordered, info } = await sharp(pixels, {
+  raw: { width: SIZE, height: SIZE, channels: 3 },
+})
+  .extend({
+    top: BORDER,
+    bottom: BORDER,
+    left: BORDER,
+    right: BORDER,
+    extendWith: "repeat",
+  })
+  .raw()
+  .toBuffer({ resolveWithObject: true });
+const outputBorder = (BORDER * OUTPUT_SIZE) / SIZE;
+await sharp(bordered, { raw: info })
+  .resize(OUTPUT_SIZE + 2 * outputBorder)
+  .extract({
+    left: outputBorder,
+    top: outputBorder,
+    width: OUTPUT_SIZE,
+    height: OUTPUT_SIZE,
+  })
   .jpeg(JPEG_OPTIONS)
   .toFile(OUTPUT);
 await sharp(swatch, {
