@@ -24,9 +24,9 @@ export function LanguageSwitch({ current, label }: LanguageSwitchProps) {
           lang={name}
           hrefLang={name}
           aria-current={name === current ? "true" : undefined}
-          className={`${LOCALE_FONTS[name]} px-2.5 py-3 font-sans text-foreground/60 underline-offset-8 hover:text-foreground aria-[current]:text-foreground aria-[current]:underline`}
+          className={`${LOCALE_FONTS[name]} px-2.5 py-3 font-sans text-foreground/60 transition-colors hover:text-foreground aria-[current]:text-foreground`}
         >
-          {LOCALES[name].label}
+          <span className="minute-scale pb-1">{LOCALES[name].label}</span>
         </a>
       ))}
     </nav>

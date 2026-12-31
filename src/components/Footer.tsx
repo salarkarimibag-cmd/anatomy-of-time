@@ -1,7 +1,18 @@
 import { MODEL_CREDITS, PORTFOLIO_URL } from "@/config/credits";
 import type { Dictionary } from "@/dictionaries/types";
 
-const linkStyle = "underline underline-offset-4 hover:text-foreground";
+type FooterLinkProps = { href: string; children: React.ReactNode };
+
+/** The thin line shows that this is a link before the mouse reaches it. */
+function FooterLink({ href, children }: FooterLinkProps) {
+  return (
+    <a href={href} className="transition-colors hover:text-foreground">
+      <span className="minute-scale border-b border-foreground/40 pb-0.5">
+        {children}
+      </span>
+    </a>
+  );
+}
 
 /** `bdi` keeps Latin names from disturbing the order of a Persian sentence. */
 export function Footer({ words }: { words: Dictionary["footer"] }) {
@@ -12,21 +23,19 @@ export function Footer({ words }: { words: Dictionary["footer"] }) {
         {MODEL_CREDITS.map((model) => (
           <li key={model.url}>
             {words.model}{" "}
-            <a href={model.url} className={linkStyle}>
+            <FooterLink href={model.url}>
               <bdi>{model.title}</bdi>
-            </a>{" "}
+            </FooterLink>{" "}
             {words.author} <bdi>{model.author}</bdi>. {words.license}{" "}
-            <a href={model.licenseUrl} className={linkStyle}>
+            <FooterLink href={model.licenseUrl}>
               <bdi>{model.license}</bdi>
-            </a>
+            </FooterLink>
             . {model.isModified && words.modified}
           </li>
         ))}
       </ul>
       <p>
-        <a href={PORTFOLIO_URL} className={linkStyle}>
-          {words.portfolio}
-        </a>
+        <FooterLink href={PORTFOLIO_URL}>{words.portfolio}</FooterLink>
       </p>
     </footer>
   );

@@ -15,3 +15,52 @@
   --font-sans: var(--font-text), sans-serif;
   --font-display: var(--font-title), serif;
 }
+
+/* For the text inside a link: a ruler of minutes opens under it, from the side
+   where reading starts. It stays open under the current page's link. */
+@utility minute-scale {
+  position: relative;
+  display: inline-block;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: 100%;
+    height: 7px;
+    /* A line, a long tick every 20px and a short one every 4px. */
+    background:
+      linear-gradient(currentColor, currentColor) top / 100% 1px no-repeat,
+      repeating-linear-gradient(to right, currentColor 0 1px, transparent 1px 20px),
+      repeating-linear-gradient(to right, currentColor 0 1px, transparent 1px 4px)
+        top / 100% 4px no-repeat;
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path 550ms cubic-bezier(0.3, 0.7, 0.2, 1);
+    pointer-events: none;
+  }
+
+  &:dir(rtl)::before {
+    scale: -1 1;
+  }
+
+  :is(a:focus-visible, a[aria-current]) &::before {
+    clip-path: inset(0);
+  }
+
+  @media (hover: hover) {
+    a:hover &::before {
+      clip-path: inset(0);
+    }
+
+    /* Only one ruler at a time: the current page's gives way to its neighbour. */
+    :has(> a:is(:hover, :focus-visible)) > a[aria-current]:not(:hover, :focus-visible) &::before {
+      clip-path: inset(0 100% 0 0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &::before {
+      transition: none;
+    }
+  }
+}
