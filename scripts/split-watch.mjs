@@ -81,18 +81,8 @@ const HUB_RADIUS = {
   minuteHand: 0.000829,
   hourHand: 0.001123,
 };
-/**
- * Parts that keep the shadows baked into the texture. The others were baked
- * with the watch closed and the hands at 10:09, so on them the shadows are wrong.
- */
-const PARTS_WITH_BAKED_SHADOWS = new Set([
-  "strap",
-  "case",
-  "crown",
-  "bezel",
-  "caseback",
-  "casebackRing",
-]);
+/** Parts that also keep the original's own roughness. The site draws the others'. */
+const PAINTED_PARTS = new Set(["dial", "hourHand", "minuteHand", "secondHand"]);
 /** The ring's flat colour in the original texture (238 of 255), in linear light. */
 const RING_COLOR = [0.855, 0.855, 0.855, 1];
 /** Centre of the rotor's bearing, in dial space. The rotor turns around it. */
@@ -314,23 +304,35 @@ pieces.forEach((indices, pieceIndex) => {
   indicesByPart.set(part, [...(indicesByPart.get(part) ?? []), ...indices]);
 });
 
-const unshadedSource = {
-  ...bodySource,
-  material: bodySource.material
-    .clone()
-    .setName("movement")
-    .setOcclusionTexture(null),
-};
-// The strap fades out on its own, so it cannot share a material with the case.
+// Each material keeps only the pictures that the site shows. The original's
+// shadows were baked with the watch closed and the hands at 10:09, so on parts
+// that move they would be wrong; only the strap keeps them.
 const strapSource = {
   ...bodySource,
   material: bodySource.material.clone().setName("strap"),
 };
+const paintedSource = {
+  ...bodySource,
+  material: bodySource.material
+    .clone()
+    .setName("painted")
+    .setNormalTexture(null)
+    .setOcclusionTexture(null),
+};
+const metalSource = {
+  ...bodySource,
+  material: paintedSource.material
+    .clone()
+    .setName("metal")
+    .setMetallicRoughnessTexture(null),
+};
+// The site gives the thread and the glass materials of their own.
+const threadSource = { ...bodySource, material: null };
 
 const shadingTexture = bodySource.material.getOcclusionTexture();
 const engraving = document
   .createTexture("engraving")
-  .setMimeType("image/jpeg")
+  .setMimeType("image/png")
   .setImage(await redrawEngraving(shadingTexture.getImage()));
 const ringUvs = new Float32Array(bodySource.uvs.length);
 for (let i = 0; i < ringUvs.length; i += 2) {
@@ -346,21 +348,21 @@ const ringSource = {
     .setBaseColorTexture(null)
     .setBaseColorFactor(RING_COLOR)
     .setNormalTexture(null)
-    .setOcclusionTexture(engraving)
+    .setOcclusionTexture(null)
     .setMetallicRoughnessTexture(engraving),
 };
 
 function chooseSource(part) {
   if (part === "casebackRing") return ringSource;
   if (part === "strap") return strapSource;
-  return PARTS_WITH_BAKED_SHADOWS.has(part) ? bodySource : unshadedSource;
+  if (part === "stitching") return threadSource;
+  return PAINTED_PARTS.has(part) ? paintedSource : metalSource;
 }
 
 for (const [part, indices] of indicesByPart) {
   addPart(part, chooseSource(part), indices);
 }
 for (const [name, primitive] of Object.entries({ crystal, backCrystal })) {
-  // The site gives the glass a material of its own.
   const source = { ...readPrimitive(primitive), material: null };
   addPart(name, source, [...source.indices]);
 }

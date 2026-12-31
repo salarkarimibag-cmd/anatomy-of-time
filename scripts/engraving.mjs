@@ -29,11 +29,6 @@ const METALNESS = 229;
 
 /** Rounds off the staircase that enlarging leaves on the letters. */
 const SMOOTHING = 3;
-const JPEG_OPTIONS = {
-  quality: 80,
-  chromaSubsampling: "4:4:4",
-  mozjpeg: true,
-};
 
 const CHANNELS = 3;
 
@@ -54,7 +49,7 @@ function getRoughness(level, radius) {
   return LETTER_ROUGHNESS + (FACE_ROUGHNESS - LETTER_ROUGHNESS) * face;
 }
 
-/** Takes the original occlusion/roughness/metalness image, returns a JPEG. */
+/** Takes the original occlusion/roughness/metalness image, returns a PNG. */
 export async function redrawEngraving(image) {
   const pixels = await sharp(image)
     .extract(RING_AREA)
@@ -76,6 +71,6 @@ export async function redrawEngraving(image) {
   return sharp(pixels, {
     raw: { width: OUTPUT_SIZE, height: OUTPUT_SIZE, channels: CHANNELS },
   })
-    .jpeg(JPEG_OPTIONS)
+    .png()
     .toBuffer();
 }
