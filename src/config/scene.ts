@@ -18,6 +18,19 @@ export const IDLE_SECONDS = 2.5;
 export const CAMERA_FOV = 35;
 /** In windows narrower than this (width / height) the watch gets smaller. */
 export const FULL_SIZE_ASPECT = { landscape: 2, portrait: 0.6 };
+/**
+ * The text under the watch needs about the same height on every upright screen,
+ * so on a short one the watch gets smaller and moves up. The change grows from
+ * nothing at `from` pixels of height to all of it at `to`.
+ */
+export const SHORT_SCREEN = {
+  from: 720,
+  to: 568,
+  /** Share of its size that the picture keeps. */
+  zoom: 0.8,
+  /** Extra share of the screen height that the picture moves up. */
+  lift: 0.05,
+};
 
 /**
  * Lowest and highest number of canvas pixels per CSS pixel. Many phones have
