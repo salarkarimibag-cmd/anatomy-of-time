@@ -18,7 +18,7 @@ export function Story({ dictionary }: { dictionary: Dictionary }) {
         <div className="sticky top-0 flex h-svh items-center portrait:items-end portrait:pb-16">
           <div
             data-story-text
-            className="flex flex-col gap-4 px-10 lg:px-20 landscape:w-[44vw] landscape:gap-6 landscape:pe-0"
+            className="flex flex-col gap-4 px-10 max-xs:px-6 lg:px-20 landscape:w-[44vw] landscape:gap-6 landscape:pe-0"
           >
             <Heading className="font-display text-(length:--text-title) leading-[1.05] font-normal text-balance rtl:leading-[1.3]">
               {title}

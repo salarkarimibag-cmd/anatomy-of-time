@@ -75,7 +75,7 @@ export function StrapPicker({ words }: { words: Dictionary["strap"] }) {
   return (
     <fieldset className="relative mt-4">
       <legend className="sr-only">{words.label}</legend>
-      <div className="flex gap-4">
+      <div className="flex gap-4 max-xs:gap-3">
         {STRAP_COLORS.map((color) => (
           <label
             key={color.name}

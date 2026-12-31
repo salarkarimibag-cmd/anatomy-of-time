@@ -7,6 +7,9 @@
   /* Wide screens: a title fills the space beside the watch. Upright ones: the
      height decides, because the title stands below the watch. */
   --text-title: clamp(2.25rem, max(7.5vw, 4.8svh), 8.5rem);
+  /* 364px: the narrowest screen where the row of strap colours (284px) fits
+     between the usual 40px margins. */
+  --breakpoint-xs: 22.75rem;
 }
 
 /* `inline` reads the variables where a class is used, so one element can
