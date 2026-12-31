@@ -72,8 +72,11 @@ const FRONT_BRIDGE_BACK = 0.00115;
 const MAINPLATE_DEPTH = -0.001;
 const BACK_BRIDGE_FRONT = -0.00635;
 
-/** Every stitch of the strap is a copy of one of two shapes, with this many triangles. */
+/** Every stitch of the strap has one of these numbers of triangles. */
 const STITCH_TRIANGLES = new Set([192, 880]);
+
+/** Rounding of the thread's normals: about half a degree. */
+const THREAD_NORMAL_STEP = 2 ** -7;
 
 /** Radius of each hand's round hub, used to find its pivot. */
 const HUB_RADIUS = {
@@ -115,16 +118,19 @@ function toDialSpace(array, center) {
   return result;
 }
 
-/** Groups triangles that share vertex positions (union-find). */
-function findPieces(positions, indices) {
-  const vertexCount = positions.length / 3;
-  const parent = new Uint32Array(vertexCount);
+/** For every vertex, the first vertex at the same place. */
+function findTwins(positions) {
   const firstVertexAt = new Map();
-  for (let i = 0; i < vertexCount; i++) {
+  return Uint32Array.from({ length: positions.length / 3 }, (_, i) => {
     const key = positions.subarray(i * 3, i * 3 + 3).join();
     if (!firstVertexAt.has(key)) firstVertexAt.set(key, i);
-    parent[i] = firstVertexAt.get(key);
-  }
+    return firstVertexAt.get(key);
+  });
+}
+
+/** Groups triangles that share vertex positions (union-find). */
+function findPieces(positions, indices) {
+  const parent = findTwins(positions);
 
   const findRoot = (vertex) => {
     while (parent[vertex] !== vertex) {
@@ -147,6 +153,30 @@ function findPieces(positions, indices) {
     pieces.get(root).push(indices[i], indices[i + 1], indices[i + 2]);
   }
   return [...pieces.values()];
+}
+
+/**
+ * Stitches are thinner than a millimetre and matt, so they need no hard edges:
+ * vertices at the same place become one, with the average of their normals.
+ */
+function smoothThread(source, indices) {
+  const twins = findTwins(source.positions);
+  const sums = new Float32Array(source.normals.length);
+  for (const index of new Set(indices)) {
+    for (let axis = 0; axis < 3; axis++) {
+      sums[twins[index] * 3 + axis] += source.normals[index * 3 + axis];
+    }
+  }
+  const normals = sums.map((value, i) => {
+    const start = i - (i % 3);
+    const length = Math.hypot(...sums.subarray(start, start + 3));
+    if (length === 0) return 0;
+    return Math.round(value / length / THREAD_NORMAL_STEP) * THREAD_NORMAL_STEP;
+  });
+  return {
+    source: { ...source, normals, uvs: null, material: null },
+    indices: indices.map((index) => twins[index]),
+  };
 }
 
 function getBounds(positions, indices) {
@@ -274,8 +304,10 @@ function addPart(name, source, indices) {
     .setIndices(accessor("SCALAR", Uint32Array.from(newIndices)))
     .setAttribute("POSITION", accessor("VEC3", positions))
     .setAttribute("NORMAL", accessor("VEC3", normals))
-    .setAttribute("TEXCOORD_0", accessor("VEC2", pick(source.uvs, 2)))
     .setMaterial(source.material);
+  if (source.uvs) {
+    primitive.setAttribute("TEXCOORD_0", accessor("VEC2", pick(source.uvs, 2)));
+  }
 
   scene.addChild(node.setMesh(document.createMesh(name).addPrimitive(primitive)));
 }
@@ -326,9 +358,6 @@ const metalSource = {
     .setName("metal")
     .setMetallicRoughnessTexture(null),
 };
-// The site gives the thread and the glass materials of their own.
-const threadSource = { ...bodySource, material: null };
-
 const shadingTexture = bodySource.material.getOcclusionTexture();
 const engraving = document
   .createTexture("engraving")
@@ -355,10 +384,13 @@ const ringSource = {
 function chooseSource(part) {
   if (part === "casebackRing") return ringSource;
   if (part === "strap") return strapSource;
-  if (part === "stitching") return threadSource;
   return PAINTED_PARTS.has(part) ? paintedSource : metalSource;
 }
 
+// The site gives the thread and the glass materials of their own.
+const thread = smoothThread(bodySource, indicesByPart.get("stitching"));
+addPart("stitching", thread.source, thread.indices);
+indicesByPart.delete("stitching");
 for (const [part, indices] of indicesByPart) {
   addPart(part, chooseSource(part), indices);
 }
