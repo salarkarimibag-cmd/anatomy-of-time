@@ -1,12 +1,20 @@
 import { MODEL_CREDITS, PORTFOLIO_URL } from "@/config/credits";
 import type { Dictionary } from "@/dictionaries/types";
 
-type FooterLinkProps = { href: string; children: React.ReactNode };
+type FooterLinkProps = {
+  href: string;
+  /** Padding above and below: more to touch, without moving anything. */
+  touchPadding: "py-1" | "py-3";
+  children: React.ReactNode;
+};
 
 /** The thin line shows that this is a link before the mouse reaches it. */
-function FooterLink({ href, children }: FooterLinkProps) {
+function FooterLink({ href, touchPadding, children }: FooterLinkProps) {
   return (
-    <a href={href} className="transition-colors hover:text-foreground">
+    <a
+      href={href}
+      className={`${touchPadding} transition-colors hover:text-foreground`}
+    >
       <span className="minute-scale border-b border-foreground/40 pb-0.5">
         {children}
       </span>
@@ -23,11 +31,11 @@ export function Footer({ words }: { words: Dictionary["footer"] }) {
         {MODEL_CREDITS.map((model) => (
           <li key={model.url}>
             {words.model}{" "}
-            <FooterLink href={model.url}>
+            <FooterLink href={model.url} touchPadding="py-1">
               <bdi>{model.title}</bdi>
             </FooterLink>{" "}
             {words.author} <bdi>{model.author}</bdi>. {words.license}{" "}
-            <FooterLink href={model.licenseUrl}>
+            <FooterLink href={model.licenseUrl} touchPadding="py-1">
               <bdi>{model.license}</bdi>
             </FooterLink>
             . {model.isModified && words.modified}
@@ -35,7 +43,9 @@ export function Footer({ words }: { words: Dictionary["footer"] }) {
         ))}
       </ul>
       <p>
-        <FooterLink href={PORTFOLIO_URL}>{words.portfolio}</FooterLink>
+        <FooterLink href={PORTFOLIO_URL} touchPadding="py-3">
+          {words.portfolio}
+        </FooterLink>
       </p>
     </footer>
   );
