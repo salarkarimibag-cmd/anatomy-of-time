@@ -14,6 +14,7 @@ import {
 } from "@/config/scene";
 import type { Dictionary } from "@/dictionaries/types";
 import { startLiveliness } from "@/lib/liveliness";
+import { keepPlace } from "@/lib/storyPlace";
 import {
   createStills,
   createStoryTimeline,
@@ -77,6 +78,8 @@ export function Experience({
         createStills(story, canvas, orientation);
       });
     }
+
+    return keepPlace(story);
   });
 
   return (
