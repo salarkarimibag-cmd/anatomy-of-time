@@ -12,6 +12,14 @@
   --breakpoint-xs: 22.75rem;
 }
 
+/* The browser's own parts are dark too. The scrollbar takes the page's colours,
+   so it changes together with the strap. */
+:root {
+  color-scheme: dark;
+  scrollbar-color: color-mix(in srgb, var(--color-foreground) 35%, var(--color-background))
+    var(--color-background);
+}
+
 /* A phone on its side: so low that the watch reaches the top corners. */
 @custom-variant phone-sideways (@media (orientation: landscape) and (height < 32rem));
 

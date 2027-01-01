@@ -1,16 +1,20 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "lenis/dist/lenis.css";
 import "../globals.css";
 import { LOCALE_FONTS } from "../fonts";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { SoundSwitch } from "@/components/SoundSwitch";
 import { DEFAULT_LOCALE, LOCALE_NAMES, LOCALES } from "@/config/locales";
+import { STRAP_COLORS } from "@/config/scene";
 import { SITE_NAME, SITE_URL, SOCIAL_IMAGE_SIZE } from "@/config/site";
 import { getDictionary, getLocale } from "@/dictionaries";
 
 export function generateStaticParams() {
   return LOCALE_NAMES.map((lang) => ({ lang }));
 }
+
+/** Colours the browser's own bar on phones. Another strap changes it. */
+export const viewport: Viewport = { themeColor: STRAP_COLORS[0].wall };
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();

@@ -1,8 +1,9 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { LOCALE_FONTS } from "./fonts";
 import { DialMarks } from "@/components/DialMarks";
 import { DEFAULT_LOCALE, LOCALE_NAMES, LOCALES } from "@/config/locales";
+import { STRAP_COLORS } from "@/config/scene";
 import { en } from "@/dictionaries/en";
 import { fa } from "@/dictionaries/fa";
 
@@ -15,6 +16,8 @@ const MINUTE_ANGLE = 24;
 export const metadata: Metadata = {
   title: `404 · ${DICTIONARIES[DEFAULT_LOCALE].metadata.title}`,
 };
+
+export const viewport: Viewport = { themeColor: STRAP_COLORS[0].wall };
 
 /** An unknown address has no language, so the page speaks both. */
 export default function GlobalNotFound() {

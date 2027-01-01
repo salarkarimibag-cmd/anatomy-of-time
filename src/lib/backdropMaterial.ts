@@ -92,13 +92,15 @@ export const backdropMaterial = new ShaderMaterial({
   },
 });
 
-/** Gives the wall, and the page around the canvas, the colour of a strap. */
+/** Gives the wall, the page around the canvas and the phone's browser bar the colour of a strap. */
 export function fadeWallColor({ wall, glow, mark }: StrapColor, fade: Fade) {
+  const browserBar = document.querySelector<HTMLMetaElement>(
+    'meta[name="theme-color"]',
+  );
   fadeColor(wallColor.value, wall, fade, () => {
-    document.documentElement.style.setProperty(
-      "--color-background",
-      wallColor.value.getStyle(),
-    );
+    const color = wallColor.value.getStyle();
+    document.documentElement.style.setProperty("--color-background", color);
+    if (browserBar) browserBar.content = color;
   });
   fadeColor(glowColor.value, glow, fade);
   fadeColor(markColor.value, mark, fade);
