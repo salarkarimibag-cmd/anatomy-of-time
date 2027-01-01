@@ -27,6 +27,7 @@ import {
   type LayerName,
 } from "@/config/scene";
 import { contactUniforms, measureSurroundings } from "@/lib/contactShadows";
+import { useContextRestores } from "@/lib/contextRestores";
 import { reportProgress } from "@/lib/loadState";
 import { createFinish } from "@/lib/metalFinish";
 import { stage } from "@/lib/stage";
@@ -102,9 +103,10 @@ export function Watch() {
   const strapDepthRef = useRef<Group>(null);
 
   const gl = useThree((state) => state.gl);
+  const contextRestores = useContextRestores();
   useLayoutEffect(
     () => measureSurroundings(gl, TOUCHING_PARTS.map((part) => nodes[part])),
-    [gl, nodes],
+    [gl, nodes, contextRestores],
   );
 
   const grain = useTexture(LEATHER_GRAIN_URL, (texture) => {

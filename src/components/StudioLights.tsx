@@ -2,6 +2,7 @@
 
 import { Environment, Lightformer } from "@react-three/drei";
 import { BackSide, MathUtils } from "three";
+import { useContextRestores } from "@/lib/contextRestores";
 
 const ROOM_SIZE = 20;
 const ROOM_COLOR = "#363431";
@@ -20,8 +21,11 @@ const CURTAIN_LENGTH = 138;
 
 /** Glowing panels that exist only as reflections on the metal and glass. */
 export function StudioLights() {
+  const contextRestores = useContextRestores();
+
+  // Environment draws its reflections once. A new key makes it draw them again.
   return (
-    <Environment resolution={512}>
+    <Environment key={contextRestores} resolution={512}>
       {/* Key: large, warm, above and to the left */}
       <Lightformer
         intensity={9}
