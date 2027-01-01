@@ -4,6 +4,7 @@ import type { StrapColor } from "@/config/scene";
 import { fadeWallColor } from "./backdropMaterial";
 import { stage } from "./stage";
 import { fadeStrapColor } from "./strapLeather";
+import { playStrapSound } from "./watchSound";
 
 const FULL_TURN = Math.PI * 2;
 const SPIN_SECONDS = 2;
@@ -28,6 +29,7 @@ export function changeStrap(color: StrapColor) {
   fadeWallColor(color, fade);
   if (skipsSpin) return;
 
+  playStrapSound();
   gsap.fromTo(
     spin,
     { angle: 0 },

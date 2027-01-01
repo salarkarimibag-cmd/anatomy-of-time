@@ -74,7 +74,14 @@ const SCENES: Record<
   (timeline: Timeline, start: number, shots: Shots) => void
 > = {
   hero: () => {},
-  face: (timeline, start, shots) => moveTo(timeline, shots.face, start),
+  face: (timeline, start, shots) => {
+    moveTo(timeline, shots.face, start);
+    timeline.to(
+      stage.sound,
+      { fullness: 1, duration: CAMERA_MOVE },
+      start - CAMERA_MOVE,
+    );
+  },
   exploded: (timeline, start, shots) => {
     moveTo(timeline, shots.exploded, start);
     openWatch(timeline, start);
@@ -178,6 +185,7 @@ export function createStills(
       onToggle: ({ isActive }) => {
         if (!isActive) return;
         Object.assign(stage.view, shots[shot]);
+        stage.sound.fullness = shot === "hero" ? 0 : 1;
         for (const name of LAYER_NAMES) {
           stage.layers[name] =
             shot === "exploded" ? WATCH_LAYERS[name].explodedZ : 0;

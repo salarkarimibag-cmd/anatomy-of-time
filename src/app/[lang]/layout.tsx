@@ -3,6 +3,7 @@ import "lenis/dist/lenis.css";
 import "../globals.css";
 import { LOCALE_FONTS } from "../fonts";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
+import { SoundSwitch } from "@/components/SoundSwitch";
 import { DEFAULT_LOCALE, LOCALE_NAMES, LOCALES } from "@/config/locales";
 import { SITE_NAME, SITE_URL, SOCIAL_IMAGE_SIZE } from "@/config/site";
 import { getDictionary, getLocale } from "@/dictionaries";
@@ -45,7 +46,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
   const locale = await getLocale();
-  const { languages } = await getDictionary();
+  const { languages, sound } = await getDictionary();
 
   return (
     <html
@@ -54,7 +55,16 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
       className={LOCALE_FONTS[locale]}
     >
       <body className="bg-background font-light text-foreground antialiased">
-        <LanguageSwitch current={locale} label={languages} />
+        {/* Always in reach. On a phone the watch can pass behind it, so the
+            letters turn dark over a light dial. */}
+        <div className="fixed end-7.5 top-5 z-10 flex gap-2 text-sm lg:end-17.5 portrait:mix-blend-difference phone-sideways:mix-blend-difference">
+          <SoundSwitch label={sound} />
+          <span
+            aria-hidden="true"
+            className="mt-4 h-3.5 w-px bg-foreground/30"
+          />
+          <LanguageSwitch current={locale} label={languages} />
+        </div>
         {children}
       </body>
     </html>

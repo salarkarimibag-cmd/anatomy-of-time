@@ -17,6 +17,10 @@
 | Noto Naskh Arabic | عنوان فارسی | [notofonts/arabic](https://github.com/notofonts/arabic) |
 | Estedad | متن فارسی | [aminabedi68/Estedad](https://github.com/aminabedi68/Estedad) |
 
+## صدا
+
+هیچ صدای ضبط‌شده‌ای در سایت نیست. همه‌ی صداها را خود مرورگر با کد می‌سازد (`src/lib/soundParts.ts`)، پس مجوز جداگانه‌ای لازم ندارند.
+
 ## برند
 
 نام و نشان Fossil و Miyota روی مدل ساعت دیده می‌شود. این سایت یک پروژه‌ی مفهومی و غیررسمی است و هیچ ارتباطی با این شرکت‌ها ندارد. این جمله باید در خود سایت هم بیاید.

@@ -24,6 +24,8 @@ export const stage = {
   spin: { angle: 0 },
   /** How far the marks on the wall have turned, in radians. */
   backdrop: { angle: 0 },
+  /** How much of the sound is there: 0 is only a tiny ticking, 1 is all of it. */
+  sound: { fullness: 0 },
   /** Opening light sweep, played once when the model has loaded. */
   intro: { brightness: 0, lightOffset: -1.6 },
 };

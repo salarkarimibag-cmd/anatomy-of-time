@@ -15,3 +15,11 @@ export function getHandAngles(time: Date) {
     second: (-seconds / 60) * FULL_TURN,
   };
 }
+
+/**
+ * The time that drives the wheels. The ticking reads the same clock, so it is
+ * heard exactly when the balance passes its middle.
+ */
+export function getMovementSeconds() {
+  return performance.now() / 1000;
+}

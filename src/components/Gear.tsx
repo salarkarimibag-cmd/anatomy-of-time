@@ -9,6 +9,7 @@ import {
   GEAR_SPEED,
   type GearMotion,
 } from "@/config/scene";
+import { getMovementSeconds } from "@/lib/clock";
 
 const FULL_TURN = Math.PI * 2;
 
@@ -37,9 +38,9 @@ export function Gear({ wheel, motion }: { wheel: Mesh; motion: GearMotion }) {
     return () => reduceMotion.removeEventListener("change", updateMotion);
   }, [invalidate]);
 
-  useFrame(({ clock }) => {
+  useFrame(() => {
     if (!isMovingRef.current) return;
-    gearRef.current?.rotation.set(0, 0, getAngle(motion, clock.elapsedTime));
+    gearRef.current?.rotation.set(0, 0, getAngle(motion, getMovementSeconds()));
     // The canvas draws only on request, so each frame asks for the next one.
     invalidate();
   });

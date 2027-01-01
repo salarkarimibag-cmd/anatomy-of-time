@@ -34,6 +34,7 @@ export const fa: Dictionary = {
   },
   turn: { label: "چرخاندن ساعت", unit: "درجه" },
   languages: "زبان",
+  sound: "صدا",
   notFound: {
     title: "گم‌شده در زمان",
     text: "صفحه‌ای با این نشانی وجود ندارد.",

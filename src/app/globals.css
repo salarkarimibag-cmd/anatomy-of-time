@@ -22,8 +22,22 @@
   --font-display: var(--font-title), serif;
 }
 
-/* For the text inside a link: a ruler of minutes opens under it, from the side
-   where reading starts. It stays open under the current page's link. */
+/* Only the two layers of ticks move, not the line above them. */
+@keyframes run-ruler {
+  from {
+    background-position:
+      0 0,
+      -20px 0,
+      -20px 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+/* For the text inside a link or a switch: a ruler of minutes opens under it,
+   from the side where reading starts. It stays open under the current page's
+   link and under a switch that is on. */
 @utility minute-scale {
   position: relative;
   display: inline-block;
@@ -49,8 +63,20 @@
     scale: -1 1;
   }
 
-  :is(a:focus-visible, a[aria-current]) &::before {
+  :is(a:focus-visible, a[aria-current], button[aria-pressed="true"]) &::before {
     clip-path: inset(0);
+  }
+
+  /* The ruler of a switch runs on by one long tick, over and over. Its ticks
+     reach that much further than the word, so no gap opens behind them. */
+  @media (prefers-reduced-motion: no-preference) {
+    button[aria-pressed="true"] &::before {
+      background-size:
+        100% 1px,
+        calc(100% + 20px) 100%,
+        calc(100% + 20px) 4px;
+      animation: run-ruler 3s linear infinite;
+    }
   }
 
   @media (hover: hover) {

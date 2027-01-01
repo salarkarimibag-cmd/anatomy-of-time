@@ -34,6 +34,7 @@ export const en: Dictionary = {
   },
   turn: { label: "Turn the watch", unit: "degrees" },
   languages: "Language",
+  sound: "Sound",
   notFound: {
     title: "Lost in time",
     text: "There is no page at this address.",
