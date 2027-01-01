@@ -7,12 +7,24 @@ import { holdWatch, releaseWatch, turnWatch } from "@/lib/handTurn";
 import { stage } from "@/lib/stage";
 
 const RADIANS_PER_PIXEL = 0.008;
-const KEY_STEP = MathUtils.degToRad(15);
 const MIN_DEGREES = -180;
 const MAX_DEGREES = 180;
+const KEY_STEP = 15;
+/** The keys of any slider: these turn the watch further, in degrees. */
+const STEP_KEYS: Partial<Record<string, number>> = {
+  ArrowRight: KEY_STEP,
+  ArrowUp: KEY_STEP,
+  ArrowLeft: -KEY_STEP,
+  ArrowDown: -KEY_STEP,
+};
+/** And these turn it to one end. Both show its back. */
+const END_KEYS: Partial<Record<string, number>> = {
+  Home: MIN_DEGREES,
+  End: MAX_DEGREES,
+};
 
 /**
- * Transparent area over the watch: drag or use the arrow keys to turn it.
+ * Transparent area over the watch: drag or use the keyboard to turn it.
  * Afterwards the watch goes back by itself.
  */
 export function TurnArea({ words }: { words: Dictionary["turn"] }) {
@@ -41,8 +53,21 @@ export function TurnArea({ words }: { words: Dictionary["turn"] }) {
   }
 
   function handleKeyDown(event: KeyboardEvent) {
-    if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
-    turnBy(event.key === "ArrowRight" ? KEY_STEP : -KEY_STEP, 0);
+    // Together with these, the arrows belong to the browser: Alt+Left goes back.
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+
+    const step = STEP_KEYS[event.key];
+    const end = END_KEYS[event.key];
+    if (step !== undefined) {
+      turnBy(MathUtils.degToRad(step), 0);
+    } else if (end !== undefined) {
+      turnWatch(MathUtils.degToRad(end) - stage.drag.yaw, 0);
+      setDegrees(end);
+    } else {
+      return;
+    }
+    // These keys would also scroll the page.
+    event.preventDefault();
     release();
   }
 

@@ -12,7 +12,7 @@ A mechanical watch that opens layer by layer as you scroll. Built with Next.js a
 
 - Scroll to take the watch apart and put it back together.
 - Pick one of five strap colours. The room changes colour with it.
-- Drag the watch, or use the arrow keys, to turn it.
+- Drag the watch, or use the keyboard, to turn it.
 - Turn on the sound. The ticking follows the balance wheel you see.
 - Read the time: the hands show your local time.
 
