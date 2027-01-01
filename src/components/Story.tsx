@@ -23,7 +23,10 @@ export function Story({ dictionary }: { dictionary: Dictionary }) {
             <Heading className="font-display text-(length:--text-title) leading-[1.05] font-normal text-balance rtl:leading-[1.3]">
               {title}
             </Heading>
-            <p className="text-lg text-foreground/70 landscape:lg:text-xl">{text}</p>
+            {/* On a wide screen it ends before the watch, also when the window is small. */}
+            <p className="text-lg text-balance text-foreground/70 landscape:max-w-[34vw] landscape:lg:text-xl">
+              {text}
+            </p>
             {isFinal && <StrapPicker words={dictionary.strap} />}
           </div>
           {isFinal && <TurnArea words={dictionary.turn} />}
